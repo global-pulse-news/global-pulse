@@ -54,6 +54,21 @@ class RuleTests(unittest.TestCase):
         for title, code in cases.items():
             self.assertEqual(topic(title, "ar"), code, title)
 
+    def test_misreadings_seen_on_the_live_site(self):
+        cases = [
+            ("China's electric vehicle price war is coming to Britain", "en", "medtop:04000000"),
+            ("Masked Manchester United protesters stop team bus", "en", "medtop:15000000"),
+            ("Chelsea beat Liverpool 3-0 but Barcola sent off", "en", "medtop:15000000"),
+            ("بالفيديو.. مراوغة شيكو بانزا تشعل وسائل التواصل الاجتماعي", "ar", "medtop:15000000"),
+            ("الزيدي يطلق برنامج عودة النازحين", "ar", "medtop:14000000"),
+            ("تشلسي يُحرم من ركلتي جزاء", "ar", "medtop:15000000"),
+        ]
+        for title, lang, code in cases:
+            self.assertEqual(topic(title, lang), code, title)
+        self.assertNotEqual(topic("Keep AI under human control or risk extinction"), "medtop:06000000")
+        self.assertNotEqual(topic("اجتماع وزاري في الرياض", "ar"), "medtop:14000000")
+        self.assertEqual(topic("The war is over"), "medtop:16000000")
+
     def test_tie_goes_to_priority(self):
         # disaster (drowns, floods) vs weather (winter storm): equal title score
         self.assertEqual(choose({"medtop:17000000": 2, "medtop:03000000": 2}), "medtop:03000000")

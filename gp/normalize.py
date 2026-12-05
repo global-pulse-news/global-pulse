@@ -17,7 +17,7 @@ _WS_RE = re.compile(r"\s+")
 
 # Query parameters that only track the click, never identify the article.
 _TRACKING_PREFIXES = ("utm_", "at_")
-_TRACKING_KEYS = {"traffic_source", "fbclid", "gclid", "ocid", "cmpid", "xtor"}
+_TRACKING_KEYS = {"traffic_source", "fbclid", "gclid", "ocid", "cmpid", "xtor", "maca"}
 
 
 def clean_text(raw: str | None) -> str:

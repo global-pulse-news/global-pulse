@@ -41,7 +41,7 @@ KEYWORDS = {
                "blockbuster", "box office", "director", "eurovision", "composer"],
         "ar": ["فن", "فنان", "فنانة", "الموسيقى", "موسيقي", "مغني", "أغنية", "فيلم", "السينما", "ممثل",
                "متحف", "معرض", "مهرجان", "كتاب", "رواية", "روائي", "المسرح", "التراث", "اليونسكو", "الإعلام",
-               "صحفي", "صحفيين", "قناة", "تلفزيون", "وثائقي", "العود", "الزليج",
+               "صحفي", "صحفيين", "قناة", "تلفزيون", "وثائقي", "آلة العود", "الزليج",
                "حفل موسيقي", "أوسكار", "مهرجان كان", "لوحة", "نحت", "شعر", "شاعر", "أدب", "مسلسل",
                "دراما", "بودكاست", "إذاعة", "آثار", "أثري", "تمثال", "كوميديا", "مخرج", "ممثلة",
                "بمسلسل", "ملحن", "يوروفيجن", "فرعوني", "بمعبد", "ثقافة", "ثقافي", "ثقافية",
@@ -118,7 +118,7 @@ KEYWORDS = {
                "central bank", "federal reserve", "imf", "world bank", "debt", "loan", "loans", "tax",
                "taxes", "mortgage", "housing", "airline", "airlines", "aviation", "shipping", "supply chain",
                "factory", "manufacturing", "retail", "consumer", "merger", "acquisition", "billionaire",
-               "startup", "energy", "fuel", "gas", "cost of living", "bankruptcy", "bankrupt",
+               "startup", "price war", "trade war", "energy", "fuel", "gas", "cost of living", "bankruptcy", "bankrupt",
                "wall street", "earnings", "deficit", "surplus", "investment", "credit", "oil prices",
                "ecb", "davos", "wef", "world economic forum", "banknotes", "property", "real estate"],
         "ar": ["اقتصاد", "الاقتصاد", "اقتصادي", "اقتصادية", "السوق", "أسواق", "الأسهم", "البورصة", "التضخم",
@@ -145,7 +145,7 @@ KEYWORDS = {
         "en": ["climate", "climate change", "emissions", "carbon", "pollution", "drought", "biodiversity",
                "deforestation", "el nino", "global warming", "conservation", "wildlife",
                "environment", "environmental", "renewable", "solar", "wind power", "fossil fuels",
-               "greenhouse", "glacier", "glaciers", "iceberg", "coral", "endangered", "extinction",
+               "greenhouse", "glacier", "glaciers", "iceberg", "coral", "endangered", "mass extinction", "face extinction",
                "species", "forest", "forests", "rainforest", "recycling", "plastic", "net zero", "ecosystem",
                "smog", "water shortage", "water crisis", "water scarcity", "taps run dry"],
         "ar": ["المناخ", "التغير المناخي", "تغير المناخ", "الانبعاثات", "الكربون", "التلوث", "الجفاف",
@@ -270,7 +270,7 @@ KEYWORDS = {
                "الفقر", "التمييز", "حقوق", "حقوق الإنسان", "الأطفال", "المرأة", "مواطنة", "إنسانية",
                "مساعدات إنسانية", "إغاثة", "أزمة إنسانية", "مجاعة", "جوع", "سكان", "تعداد سكاني",
                "أقليات", "أقلية", "ناشط", "ناشطين", "ناشطة", "منظمة حقوقية", "العفو الدولية",
-               "مجتمع", "اجتماعي", "اجتماعية", "ذوي الإعاقة", "لجوء", "طالبو لجوء", "لاجئ", "نازح",
+               "مجتمع", "ذوي الإعاقة", "لجوء", "طالبو لجوء", "لاجئ", "نازح",
                "التشرد", "تشرد", "مشرد", "المساواة",
                "فجوة الأجيال"],
     },
@@ -283,7 +283,7 @@ KEYWORDS = {
                "motorsport", "striker", "goalkeeper", "stadium", "referee", "penalty", "red card",
                "wimbledon", "grand slam", "paralympics", "cup final", "semi-final", "quarter-final",
                "bundesliga", "la liga", "serie a", "europa league", "grand prix",
-               "boxer", "boxers", "caf", "afcon", "hat-trick"],
+               "boxer", "boxers", "caf", "afcon", "hat-trick", "manchester united", "sent off"],
         "ar": ["كرة القدم", "مباراة", "الدوري", "كأس العالم", "المنتخب", "لاعب", "لاعبين", "مدرب", "بطولة",
                "الأولمبية", "رياضة", "الرياضة", "فيفا", "هدف",
                "نهائي", "نصف نهائي", "ربع نهائي", "ميدالية", "كرة السلة", "التنس", "الملاكمة",
@@ -291,7 +291,7 @@ KEYWORDS = {
                "بطاقة حمراء", "دوري أبطال", "كأس الأمم", "كأس آسيا", "كأس إفريقيا", "تصفيات",
                "أولمبياد", "مباريات", "نادي", "أندية",
                "كاف", "فورمولا", "بفورمولا", "التجارب الحرة", "هدفا", "أهداف", "هز شباك", "رونالدو",
-               "ملاكم", "سباق"],
+               "ملاكم", "سباق", "مراوغة", "ركلتي جزاء"],
     },
     "medtop:17000000": {  # weather
         "en": ["weather", "storm", "winter storm", "snow", "heatwave", "heat wave", "rain", "temperatures",
@@ -320,6 +320,18 @@ def _compile():
 RULES = _compile()
 
 
+# Phrases whose last word must not count on its own: a "price war" is not a war.
+FIGURATIVE = {"en": [tuple(tokens(p, "en")) for p in ("price war", "trade war")]}
+
+
+def _drop_figurative(toks: list[str], lang: str) -> list[str]:
+    drop = set()
+    for phrase in FIGURATIVE.get(lang, []):
+        k = len(phrase)
+        drop.update(i + k - 1 for i in range(len(toks) - k + 1) if tuple(toks[i:i + k]) == phrase)
+    return [t for i, t in enumerate(toks) if i not in drop]
+
+
 def _hits(toks: list[str], lang: str) -> dict[str, int]:
     """Count each topic once per text, however many of its keywords appear."""
     found = set()
@@ -328,7 +340,9 @@ def _hits(toks: list[str], lang: str) -> dict[str, int]:
         k = len(kw)
         if code in found:
             continue
-        if any(tuple(toks[i:i + k]) == kw for i in range(n - k + 1)):
+        # "war" is checked against the text without figurative uses; phrases see the full text.
+        words = _drop_figurative(toks, lang) if kw == ("war",) else toks
+        if any(tuple(words[i:i + k]) == kw for i in range(len(words) - k + 1)):
             found.add(code)
     return {c: 1 for c in found}
 

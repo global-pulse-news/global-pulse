@@ -642,6 +642,13 @@
         statClassSub: (u) => `${u} بانتظار المراجعة`,
         statSourcesSub: (ok) => `${ok} تعمل بنجاح`,
         showing: (shown, total) => `عرض ${shown} من أصل ${total} قصة`,
+        capped: (n, all) => ` — القائمة تضم أعلى ${n} من أصل ${all} قصة مخزّنة`,
+        reason: (src, own, fund, age) => {
+          const count = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? `${n} ${few}` : `${n} ${many}`;
+          const when = age < 1 ? "أقل من ساعة" : count(Math.round(age), "ساعة", "ساعتين", "ساعات", "ساعة");
+          const funding = fund ? `، أنماط التمويل: ${fund}` : "";
+          return `${count(src, "مصدر واحد", "مصدران", "مصادر", "مصدراً")} من ${count(own, "مؤسسة واحدة", "مؤسستين", "مؤسسات", "مؤسسة")}${funding}، آخر خبر قبل ${when} من وقت التحديث.`;
+        },
         updated: (t) => `آخر تحديث: ${t}`,
         sourcesUnit: (n) => (n === 1 ? "مصدر واحد" : n === 2 ? "مصدران" : `${n} مصادر`),
         importanceLabel: "الأهمية",
@@ -700,6 +707,13 @@
         statClassSub: (u) => `${u} pending review`,
         statSourcesSub: (ok) => `${ok} healthy`,
         showing: (shown, total) => `Showing ${shown} of ${total} stories`,
+        capped: (n, all) => ` — the list holds the top ${n} of ${all} stored stories`,
+        reason: (src, own, fund, age) => {
+          const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+          const when = age < 1 ? "less than an hour" : count(Math.round(age), "hour");
+          const funding = fund ? `, funding types: ${fund}` : "";
+          return `${count(src, "source")} from ${count(own, "organisation")}${funding}; latest item ${when} before this update.`;
+        },
         updated: (t) => `Last updated: ${t}`,
         sourcesUnit: (n) => (n === 1 ? "1 source" : `${n} sources`),
         importanceLabel: "Score",
@@ -839,6 +853,11 @@
       sortSelect.value = state.sort;
     }
 
+    function reasonText(raw) {
+      const m = /sources=(\d+) owners=(\d+) funding=(\d+) age=([\d.]+)h/.exec(raw);
+      return m ? I18N[state.lang].reason(+m[1], +m[2], +m[3], +m[4]) : "";
+    }
+
     function renderStats() {
       const d = state.data;
       const t = I18N[state.lang];
@@ -930,7 +949,9 @@
         return (b.importance - a.importance) || (b.source_count - a.source_count);
       });
 
-      document.getElementById("resultsCount").textContent = t.showing(list.length, allLang.length);
+      const stored = state.data.stats.by_lang?.[state.lang]?.total || 0;
+      document.getElementById("resultsCount").textContent = t.showing(list.length, allLang.length)
+        + (stored > allLang.length ? t.capped(allLang.length, stored) : "");
       const container = document.getElementById("storiesList");
 
       if (!list.length) {
@@ -981,7 +1002,8 @@
             ${s.rank_reason ? `
               <details class="rank-explain">
                 <summary>${esc(t.whyRank)}</summary>
-                <div class="rank-breakdown">${esc(s.rank_reason)}</div>
+                <p>${esc(reasonText(s.rank_reason))}</p>
+                <div class="rank-breakdown" dir="ltr">${esc(s.rank_reason)}</div>
               </details>
             ` : ""}
           </article>
