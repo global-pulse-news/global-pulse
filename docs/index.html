@@ -97,10 +97,24 @@
       flex-wrap: wrap;
     }
 
-    .brand {
+    .brand-trigger {
       display: flex;
       align-items: center;
       gap: 12px;
+      background: transparent;
+      border: 0;
+      padding: 5px 8px;
+      margin: -5px -8px;
+      border-radius: 10px;
+      color: inherit;
+      font-family: inherit;
+      text-align: inherit;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .brand-trigger:hover {
+      background: var(--surface-alt);
     }
 
     .brand-logo {
@@ -111,16 +125,46 @@
       flex-shrink: 0;
     }
 
-    .brand h1 {
+    .brand-trigger h1 {
       margin: 0;
       font-size: 1.15rem;
-      line-height: 1.2;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .brand p {
+    .brand-trigger p {
       margin: 2px 0 0;
       font-size: 0.8rem;
       color: var(--text-muted);
+    }
+
+    .refresh-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      line-height: 1.4;
+    }
+
+    .refresh-icon {
+      display: inline-block;
+    }
+
+    .refresh-badge.spinning .refresh-icon {
+      animation: gpSpin 0.8s linear infinite;
+    }
+
+    @keyframes gpSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     .header-actions {
@@ -515,13 +559,19 @@
 <body>
   <header>
     <div class="container header-inner">
-      <div class="brand">
+      <button type="button" class="brand-trigger" id="brandRefreshBtn" title="تحديث البيانات">
         <img class="brand-logo" src="./logo.svg" alt="Global Pulse" width="38" height="38" />
         <div>
-          <h1 id="brandTitle">نبض العالم — Global Pulse</h1>
+          <h1 id="brandTitle">
+            <span id="brandTitleText">نبض العالم — Global Pulse</span>
+            <span class="refresh-badge" id="refreshBadge">
+              <span class="refresh-icon">↻</span>
+              <span id="refreshBadgeText">تحديث</span>
+            </span>
+          </h1>
           <p id="brandSubtitle">رصد إخباري محايد بقواعد شفافة بلا نماذج لغوية</p>
         </div>
-      </div>
+      </button>
       <div class="header-actions">
         <div class="lang-switch" role="tablist" aria-label="Language">
           <button id="btnAr" class="active" type="button">العربية</button>
@@ -571,6 +621,11 @@
       ar: {
         title: "نبض العالم — Global Pulse",
         subtitle: "رصد إخباري محايد بقواعد شفافة بلا نماذج لغوية — جميع الروايات جنباً إلى جنب",
+        refreshIdle: "تحديث",
+        refreshTooltip: "اضغط لتحديث البيانات فوراً",
+        refreshing: "جاري التحديث...",
+        refreshed: "تم التحديث ✓",
+        refreshFailed: "تعذّر التحديث",
         searchPlaceholder: "ابحث في العناوين أو أسماء المصادر...",
         allTopics: "كل التصنيفات (IPTC)",
         unclassified: "غير مصنّف",
@@ -624,6 +679,11 @@
       en: {
         title: "Global Pulse",
         subtitle: "Neutral, transparent, rule-based news coverage — zero LLMs, narratives side-by-side",
+        refreshIdle: "Refresh",
+        refreshTooltip: "Click to refresh data",
+        refreshing: "Refreshing...",
+        refreshed: "Updated ✓",
+        refreshFailed: "Failed",
         searchPlaceholder: "Search headlines or outlets...",
         allTopics: "All IPTC Topics",
         unclassified: "Unclassified",
@@ -684,6 +744,9 @@
       multiOnly: false,
       query: "",
     };
+
+    let isRefreshing = false;
+    let refreshResetTimer = null;
 
     function esc(str) {
       return String(str ?? "")
@@ -757,7 +820,11 @@
 
       document.getElementById("btnAr").classList.toggle("active", lang === "ar");
       document.getElementById("btnEn").classList.toggle("active", lang === "en");
-      document.getElementById("brandTitle").textContent = t.title;
+      document.getElementById("brandTitleText").textContent = t.title;
+      document.getElementById("brandRefreshBtn").title = t.refreshTooltip;
+      if (!isRefreshing) {
+        document.getElementById("refreshBadgeText").textContent = t.refreshIdle;
+      }
       document.getElementById("brandSubtitle").textContent = t.subtitle;
       document.getElementById("searchInput").placeholder = t.searchPlaceholder;
       document.getElementById("multiBtn").textContent = t.multiOnly;
@@ -962,6 +1029,59 @@
       renderSourcesTable();
     }
 
+    async function refreshData(showFeedback = true) {
+      if (isRefreshing) return;
+      isRefreshing = true;
+      if (refreshResetTimer) {
+        clearTimeout(refreshResetTimer);
+        refreshResetTimer = null;
+      }
+
+      const badge = document.getElementById("refreshBadge");
+      const badgeText = document.getElementById("refreshBadgeText");
+      badge.classList.add("spinning");
+      if (showFeedback) {
+        badgeText.textContent = I18N[state.lang].refreshing;
+      }
+
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        state.data = await res.json();
+        renderAll();
+        if (showFeedback) {
+          badgeText.textContent = I18N[state.lang].refreshed;
+          refreshResetTimer = setTimeout(() => {
+            if (!isRefreshing) {
+              badgeText.textContent = I18N[state.lang].refreshIdle;
+            }
+          }, 1800);
+        } else {
+          badgeText.textContent = I18N[state.lang].refreshIdle;
+        }
+      } catch (err) {
+        if (!state.data) {
+          document.getElementById("storiesList").innerHTML =
+            `<div class="empty-state">${esc(I18N[state.lang].loadError)}</div>`;
+        }
+        if (showFeedback) {
+          badgeText.textContent = I18N[state.lang].refreshFailed;
+          refreshResetTimer = setTimeout(() => {
+            if (!isRefreshing) {
+              badgeText.textContent = I18N[state.lang].refreshIdle;
+            }
+          }, 2200);
+        }
+      } finally {
+        isRefreshing = false;
+        badge.classList.remove("spinning");
+      }
+    }
+
+    document.getElementById("brandRefreshBtn").addEventListener("click", () => {
+      refreshData(true);
+    });
+
     document.getElementById("btnAr").addEventListener("click", () => {
       state.lang = "ar";
       state.topic = "all";
@@ -1003,15 +1123,7 @@
     async function boot() {
       initTheme();
       applyLanguage();
-      try {
-        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        state.data = await res.json();
-        renderAll();
-      } catch (err) {
-        document.getElementById("storiesList").innerHTML =
-          `<div class="empty-state">${esc(I18N[state.lang].loadError)}</div>`;
-      }
+      await refreshData(false);
     }
 
     boot();
