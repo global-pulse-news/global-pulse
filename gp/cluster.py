@@ -1,12 +1,16 @@
-"""Group articles into stories with TF-IDF cosine similarity on headlines.
+"""Group articles into stories with TF-IDF cosine similarity on headlines and leads.
 
 Rules (phase 1 decisions):
 - Clustering is per language; an Arabic headline never joins an English story.
 - An article joins a story only if the story's latest article is within
   WINDOW_HOURS of it (sliding) and the story's first article is within
   MAX_STORY_HOURS of it (hard cap). Otherwise it opens a new story.
-- An article joins the most similar eligible story when cosine >= threshold.
-  THRESHOLD is a starting point, to be set from the 50 labelled pairs.
+- Similarity mixes two cosines: headline alone (TITLE_WEIGHT) and headline
+  plus the first SNIPPET_CHARS characters of the snippet (the rest).
+- An article joins the most similar eligible story when similarity >= threshold.
+  The three numbers were set on 2026-12-05 from 30 hand-labelled borderline
+  pairs (calibration/labelled-2026-12-05.csv).
+- Changing CLUSTER_VERSION rebuilds the existing stories once.
 - No language model is used.
 """
 import math
@@ -18,7 +22,10 @@ from datetime import datetime, timedelta
 from .normalize import normalize_title
 from .timeutil import from_iso, to_iso, utcnow
 
-THRESHOLD = 0.25  # set 2026-12-03 from 37 labelled pairs (F1 = 1.0 on 0.20–0.25)
+THRESHOLD = 0.28
+TITLE_WEIGHT = 0.25
+SNIPPET_CHARS = 150  # the lead; later sentences add background shared by other events
+CLUSTER_VERSION = 2  # 1 = headlines only
 WINDOW_HOURS = 24
 MAX_STORY_HOURS = 72
 IDF_LOOKBACK_HOURS = 96  # headlines used to learn which words are common
@@ -107,6 +114,27 @@ def centroid(vectors: list[dict]) -> dict:
     return {t: x / norm for t, x in acc.items()}
 
 
+def _lead_tokens(row, lang: str) -> list[str]:
+    return tokens(f'{row["title"]} {(row["snippet"] or "")[:SNIPPET_CHARS]}', lang)
+
+
+class StoryVectorizer:
+    """One unit vector per article whose cosine with another article equals
+    TITLE_WEIGHT * cos(headlines) + (1 - TITLE_WEIGHT) * cos(headlines + leads).
+    Rows need "title" and "snippet" (which may be NULL)."""
+
+    def __init__(self, rows, lang: str):
+        self.lang = lang
+        self.titles = Vectorizer([tokens(r["title"], lang) for r in rows])
+        self.leads = Vectorizer([_lead_tokens(r, lang) for r in rows])
+
+    def vector(self, row) -> dict:
+        wt, wl = math.sqrt(TITLE_WEIGHT), math.sqrt(1 - TITLE_WEIGHT)
+        v = {("title", t): x * wt for t, x in self.titles.vector(tokens(row["title"], self.lang)).items()}
+        v.update({("lead", t): x * wl for t, x in self.leads.vector(_lead_tokens(row, self.lang)).items()})
+        return v
+
+
 # --- Clustering ---------------------------------------------------------------
 
 def _when(row) -> datetime:
@@ -122,10 +150,27 @@ def cluster(conn: sqlite3.Connection, now: datetime | None = None,
     """Assign every unassigned article to a story. Returns counts of joined / new."""
     now = now or utcnow()
     stats = {"joined": 0, "new_stories": 0}
+    _rebuild_if_outdated(conn)
     for lang in ("ar", "en"):
         _cluster_lang(conn, lang, now, threshold, stats)
     conn.commit()
     return stats
+
+
+def _rebuild_if_outdated(conn):
+    """Release the articles of stories built by an older method, so they are
+    grouped again. A story that has lost any article to the 30-day cleanup is
+    left as it is, because it could not be rebuilt in full."""
+    if conn.execute("PRAGMA user_version").fetchone()[0] >= CLUSTER_VERSION:
+        return
+    stale = conn.execute(
+        "SELECT id FROM stories WHERE id NOT IN ("
+        " SELECT story_id FROM story_sources WHERE url NOT IN (SELECT url FROM articles))").fetchall()
+    for s in stale:
+        conn.execute("UPDATE articles SET story_id = NULL WHERE story_id = ?", (s["id"],))
+        conn.execute("DELETE FROM story_sources WHERE story_id = ?", (s["id"],))
+        conn.execute("DELETE FROM stories WHERE id = ?", (s["id"],))
+    conn.execute(f"PRAGMA user_version = {CLUSTER_VERSION}")
 
 
 def _cluster_lang(conn, lang, now, threshold, stats):
@@ -137,22 +182,22 @@ def _cluster_lang(conn, lang, now, threshold, stats):
     earliest = min(_when(r) for r in pending)
     since = to_iso(min(earliest - timedelta(hours=MAX_STORY_HOURS), now - timedelta(hours=IDF_LOOKBACK_HOURS)))
     corpus = conn.execute(
-        "SELECT title FROM articles WHERE lang = ? AND COALESCE(published_at, fetched_at) >= ?",
+        "SELECT title, snippet FROM articles WHERE lang = ? AND COALESCE(published_at, fetched_at) >= ?",
         (lang, since)).fetchall()
-    vec = Vectorizer([tokens(r["title"], lang) for r in corpus] + [tokens(r["title"], lang) for r in pending])
+    vec = StoryVectorizer(corpus, lang)  # pending rows are already in the corpus
 
     # Stories that could still accept something: load their member vectors.
     stories = {}
     for s in conn.execute("SELECT * FROM stories WHERE lang = ? AND first_seen >= ?",
                           (lang, to_iso(earliest - timedelta(hours=MAX_STORY_HOURS)))):
-        members = conn.execute("SELECT title FROM articles WHERE story_id = ?", (s["id"],)).fetchall()
-        vs = [vec.vector(tokens(m["title"], lang)) for m in members]
+        members = conn.execute("SELECT title, snippet FROM articles WHERE story_id = ?", (s["id"],)).fetchall()
+        vs = [vec.vector(m) for m in members]
         stories[s["id"]] = {"first": from_iso(s["first_seen"]), "last": from_iso(s["last_seen"]),
                             "vectors": vs, "centroid": centroid(vs) if vs else {}}
 
     for art in pending:
         t = _when(art)
-        v = vec.vector(tokens(art["title"], lang))
+        v = vec.vector(art)
         best_id, best_sim = None, 0.0
         for sid, s in stories.items():
             if t - s["last"] > timedelta(hours=WINDOW_HOURS) or s["last"] - t > timedelta(hours=WINDOW_HOURS):

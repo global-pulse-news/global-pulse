@@ -1,0 +1,31 @@
+﻿pair_id,lang,similarity,source_a,title_a,source_b,title_b,same_story
+1,ar,0.166,BBC عربي,لماذا يُؤجّج فن الفسيفساء الخلاف بين المغرب والجزائر؟,فرانس 24,لوبان تدافع عن مغربية الصحراء، وتدعو للتطبيع مع الجزائر,لا
+2,ar,0.519,فرانس 24,أمريكا: ترقب لإعدام نضال حسن رميا بالرصاص,سكاي نيوز عربية,تأكيد موعد إعدام نضال حسن بعد البت في طعنه,نعم
+3,ar,0.362,BBC عربي,مواجهات بين مناصري حزب الله وقوات الأمن في بيروت,سكاي نيوز عربية,من بيروت إلى البقاع.. أنصار حزب الله يقطعون الطرق,نعم
+4,ar,0.133,فرانس 24,لبنان: الخلاف بين حزب الله والحكومة ينتقل إلى الشارع,الشرق للأخبار,الشرع: نأمل أن تصحح حكومة إسرائيل الجديدة أخطاء نتنياهو في غزة ولبنان وسوريا,لا
+5,ar,0.32,سكاي نيوز عربية,"رئيسة ""إم آي 6"" تحذر من روسيا وإيران وخطر الذكاء الاصطناعي",الشرق للأخبار,رئيسة MI6: العالم مقبل على أوقات صعبة.. والذكاء الاصطناعي يفاقم الصراعات,نعم
+6,ar,0.236,BBC عربي,سقوط مقاتلة أمريكية قرب مضيق هرمز وإنقاذ طيارها,فرانس 24,إيران تؤكد أن طائرة أف 16 الأمريكية أسقطت بنيران صديقة,نعم
+7,ar,0.107,سكاي نيوز عربية,"كاميرا تفضح ملاحظات رئيس ""إنفيديا"" أثناء استجوابه",الشرق للأخبار,تقرير: هوانج لم يستعد تصريحه الأمني رغم عودته إلى منصبه في إنفيديا,نعم
+8,ar,0.156,DW عربية,"الأمين العام لحزب الله يعلن انطلاق ""التحرك للدفاع عن الوجود""",فرانس 24,ما رسائل خطاب نعيم قاسم للحكومة اللبنانية؟,نعم
+9,ar,0.162,سكاي نيوز عربية,الزمالك يعود من الجزائر بفوز ثمين على المولودية,الجزيرة نت,مباشرة.. مباراة النادي الأفريقي ضد يانغ أفريكانز في دوري أبطال أفريقيا.. لحظة بلحظة,لا
+10,ar,0.156,سكاي نيوز عربية,قارب مسيّر ينقذ طياراً أميركياً.. هكذا تطور الإنقاذ في الحرب,الشرق للأخبار,W8000.. الصين تطور طائرة شحن مسيرة قادرة على حمل 8 أطنان,لا
+11,ar,0.229,سكاي نيوز عربية,مصر تدعو إيران لتحييد الممرات البحرية عن التصعيد,الشرق للأخبار,عُمان تبحث مع إيران جهود تجنب التصعيد وتدعو إلى تعزيز التعاون الإقليمي,لا
+12,ar,0.213,فرانس 24,ترامب يعلن عن إنقاذ طيار أمريكي بعد تحطم طائرة حربية قرب مضيق هرمز,سكاي نيوز عربية,"""كورسير"".. كلمة السر في عمليات الإنقاذ الأميركية",نعم
+13,ar,0.236,BBC عربي,مقتل خمسة أشخاص واحتجاز رهائن أجانب في هجوم مسلّح على منجم باكستاني,فرانس 24,عملية أمنية في باكستان لتحرير رهائن بعد هجوم دام على منجم,نعم
+14,ar,0.395,سكاي نيوز عربية,"ترامب: طيار الـ""إف 16"" التي سقطت بخير",الشرق للأخبار,"ترمب: طيار F-16 التي سقطت قرب هرمز ""بحالة ممتازة"" ولا نعرف سبب الحادث",نعم
+15,ar,0.35,فرانس 24,الجيش الأمريكي يؤكد إنقاذ قائد مقاتلة إف 16 بعد سقوطها في مضيق هرمز,الشرق للأخبار,"""وول ستريت جورنال"": سقوط مقاتلة F-16 أميركية قرب هرمز وإنقاذ طيارها بقارب مسيّر",نعم
+16,en,0.082,BBC News,"After the Burnham bounce, is this week the government's first wobble?",Al Jazeera English,What’s next for Lebanon; could Hezbollah clash with the government?,لا
+17,en,0.132,France 24,Europe pushes for Ukraine peace talks as Russia fuels new controversy,DW News,"Ukraine: UK, France dismiss call transcript as 'nonsense'",لا
+18,en,0.393,France 24,Trump picks Waltz as press secretary despite Signal chat scandal,DW News,US: Trump appoints UN ambassador Mike Waltz as press secretary,نعم
+19,en,0.314,France 24,Gambians to vote with marbles for the next president as Barrow seeks third term,DW News,Barrow seeking third term in Gambia's presidential election,نعم
+20,en,0.145,Al Jazeera English,"Iran’s Araghchi says US war goals have failed, urges negotiated solution",DW News,"Germany news: Wadephul urges Pakistan, China to help end Ukraine war",لا
+21,en,0.142,DW News,US: Trump appoints UN ambassador Mike Waltz as press secretary,The Guardian,"Iran may reopen strait of Hormuz if US accepts its nuclear rights, says UN secretary general",لا
+22,en,0.425,France 24,US army set for first execution since 1961 over 2009 Fort Hood killings,DW News,US Supreme Court refuses to halt Nidal Hasan's firing squad execution,نعم
+23,en,0.323,BBC News,Man Utd fans try to stop team leaving training ground,Al Jazeera English,"Masked Manchester United protesters stop team bus, doubt over Coventry game",لا
+24,en,0.177,BBC News,"MI6 chief accuses Russia of sabotage, assassinations and cyber attacks",The Guardian,MI6 chief warns of ‘catastrophic risks’ of AI and Russian use of cognitive warfare,لا
+25,en,0.266,BBC News,Five killed and foreign hostages seized in militant attack on Pakistan mine,France 24,At least 30 hostages taken at Canadian-run mine in Pakistan,نعم
+26,en,0.28,DW News,Russia: What really happened at the nuclear research center blast?,Sky News,Five die at Russian nuclear arms centre,نعم
+27,en,0.302,BBC News,Bancroft in Test contention despite Cummins issues,Al Jazeera English,"Sandpapergate did not sway Bancroft selection, says Australia’s McDonald",نعم
+28,en,0.325,Al Jazeera English,Baloch separatists take hostages from Reko Diq copper mine in Pakistan,DW News,Pakistan: Militants storm mining project and take foreign hostages,نعم
+29,en,0.249,France 24,Donald Trump's former security advisor John Bolton sentenced to six months in prison,The Guardian,"Prison beckons for John Bolton, hawk’s hawk whose dalliance with Trump turned sour",نعم
+30,en,0.196,DW News,"'Act now' on AI weapons threat, warns UK spy chief",Sky News,"World may face 'unprecedented danger' over 'exponential technological change', MI6 chief warns",نعم

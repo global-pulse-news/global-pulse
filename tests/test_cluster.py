@@ -30,9 +30,11 @@ def seeded():
     return conn
 
 
-def add(conn, title, source, when, lang="en"):
-    conn.execute("INSERT INTO articles (title,url,source_name,lang,published_at,fetched_at) VALUES (?,?,?,?,?,?)",
-                 (title, f"https://{source}/{abs(hash((title, when)))}", source, lang, to_iso(when), to_iso(when)))
+def add(conn, title, source, when, lang="en", snippet=None):
+    conn.execute("INSERT INTO articles (title,url,source_name,lang,snippet,published_at,fetched_at)"
+                 " VALUES (?,?,?,?,?,?,?)",
+                 (title, f"https://{source}/{abs(hash((title, when)))}", source, lang, snippet,
+                  to_iso(when), to_iso(when)))
     conn.commit()
 
 
@@ -125,6 +127,50 @@ class WindowTests(unittest.TestCase):
         add(conn, "Gaza Gaza Gaza", "b", NOW, "ar")
         cluster(conn, NOW)
         self.assertEqual(conn.execute("SELECT COUNT(*) FROM stories").fetchone()[0], 2)
+
+
+class LeadTests(unittest.TestCase):
+    def count(self, conn):
+        return conn.execute("SELECT COUNT(*) FROM stories").fetchone()[0]
+
+    def test_shared_lead_joins_differently_worded_headlines(self):
+        conn = fresh()
+        lead = "Nidal Hasan faces a firing squad over the Fort Hood shooting."
+        add(conn, "Army set for first execution since 1961", "a", NOW, snippet=lead)
+        add(conn, "Court refuses to halt Hasan death", "b", NOW, snippet=lead)
+        cluster(conn, NOW)
+        self.assertEqual(self.count(conn), 1)
+
+    def test_shared_headline_words_with_unrelated_leads_stay_apart(self):
+        conn = fresh()
+        add(conn, "Iran says US strait claim is false", "a", NOW,
+            snippet="A fighter jet crashed and its pilot was rescued by a drone boat.")
+        add(conn, "Iran may reopen strait if US accepts rights", "b", NOW,
+            snippet="The nuclear watchdog and the secretary general discussed enrichment talks.")
+        cluster(conn, NOW)
+        self.assertEqual(self.count(conn), 2)
+
+    def test_old_stories_rebuilt_once(self):
+        conn = fresh()
+        add(conn, "Floods hit Valencia region", "a", NOW)
+        add(conn, "Chess champion retires", "b", NOW)
+        cluster(conn, NOW)
+        # Pretend an older method merged both into one story.
+        keep = story_of(conn, "Floods")
+        gone = story_of(conn, "Chess")
+        conn.execute("UPDATE articles SET story_id = ?", (keep,))
+        conn.execute("UPDATE story_sources SET story_id = ?", (keep,))
+        conn.execute("DELETE FROM stories WHERE id = ?", (gone,))
+        # A story whose article was already cleaned up must survive untouched.
+        conn.execute("INSERT INTO stories (id, lang, rep_title, first_seen, last_seen)"
+                     " VALUES (99, 'en', 'archived', ?, ?)", (to_iso(NOW), to_iso(NOW)))
+        conn.execute("INSERT INTO story_sources (story_id, source_name, url, title) VALUES (99,'a','https://x/old','t')")
+        conn.execute("PRAGMA user_version = 0")
+        conn.commit()
+        self.assertEqual(cluster(conn, NOW), {"joined": 0, "new_stories": 2})
+        self.assertNotEqual(story_of(conn, "Floods"), story_of(conn, "Chess"))
+        self.assertEqual(conn.execute("SELECT COUNT(*) FROM stories WHERE id = 99").fetchone()[0], 1)
+        self.assertEqual(cluster(conn, NOW), {"joined": 0, "new_stories": 0})
 
 
 class ConsistencyTests(unittest.TestCase):

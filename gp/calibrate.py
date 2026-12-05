@@ -12,7 +12,7 @@ import sqlite3
 from itertools import combinations
 from pathlib import Path
 
-from .cluster import WINDOW_HOURS, Vectorizer, cosine, tokens
+from .cluster import WINDOW_HOURS, StoryVectorizer, cosine
 from .timeutil import from_iso
 
 FIELDS = ["pair_id", "lang", "similarity", "source_a", "title_a", "source_b", "title_b", "same_story"]
@@ -27,9 +27,8 @@ def all_pairs(conn: sqlite3.Connection) -> list[dict]:
     out = []
     for lang in ("ar", "en"):
         rows = conn.execute("SELECT * FROM articles WHERE lang = ?", (lang,)).fetchall()
-        toks = [tokens(r["title"], lang) for r in rows]
-        vec = Vectorizer(toks)
-        vs = [vec.vector(t) for t in toks]
+        vec = StoryVectorizer(rows, lang)
+        vs = [vec.vector(r) for r in rows]
         for i, j in combinations(range(len(rows)), 2):
             a, b = rows[i], rows[j]
             if a["source_name"] == b["source_name"]:
