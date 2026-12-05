@@ -75,7 +75,7 @@
     "id": "asharq_ar",
     "name": "الشرق للأخبار",
     "lang": "ar",
-    "url": "https://asharq.com/feed/",
+    "url": "https://asharq.com/rss.xml",
     "owner": "SRMG",
     "funding": "commercial"
   },
