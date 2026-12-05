@@ -1,0 +1,51 @@
+name: hourly-fetch
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # every hour, off the :00 rush
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hourly-fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Download latest database
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p data
+          if out=$(gh release view data-latest 2>&1); then
+            gh release download data-latest -p global_pulse.db -D data --clobber
+          elif echo "$out" | grep -qi "release not found"; then
+            echo "First run: no data-latest release yet."
+          else
+            echo "$out" >&2
+            exit 1
+          fi
+      - name: Run pipeline
+        run: python -m gp run --db data/global_pulse.db
+      - name: Upload database to rolling release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view data-latest >/dev/null 2>&1; then
+            gh release upload data-latest data/global_pulse.db --clobber
+          else
+            gh release create data-latest data/global_pulse.db \
+              --title "Latest Global Pulse Data" \
+              --notes "Rolling SQLite snapshot updated hourly by GitHub Actions."
+          fi

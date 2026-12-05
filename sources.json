@@ -1,0 +1,50 @@
+[
+  {
+    "id": "bbc_en",
+    "name": "BBC News",
+    "lang": "en",
+    "url": "https://feeds.bbci.co.uk/news/rss.xml",
+    "owner": "BBC",
+    "funding": "public"
+  },
+  {
+    "id": "bbc_ar",
+    "name": "BBC عربي",
+    "lang": "ar",
+    "url": "https://feeds.bbci.co.uk/arabic/rss.xml",
+    "owner": "BBC",
+    "funding": "public"
+  },
+  {
+    "id": "aj_en",
+    "name": "Al Jazeera English",
+    "lang": "en",
+    "url": "https://www.aljazeera.com/xml/rss/all.xml",
+    "owner": "Al Jazeera Media Network",
+    "funding": "state_funded"
+  },
+  {
+    "id": "aj_ar",
+    "name": "الجزيرة نت",
+    "lang": "ar",
+    "url": "https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9",
+    "owner": "Al Jazeera Media Network",
+    "funding": "state_funded"
+  },
+  {
+    "id": "f24_en",
+    "name": "France 24",
+    "lang": "en",
+    "url": "https://www.france24.com/en/rss",
+    "owner": "France Médias Monde",
+    "funding": "public"
+  },
+  {
+    "id": "f24_ar",
+    "name": "فرانس 24",
+    "lang": "ar",
+    "url": "https://www.france24.com/ar/rss",
+    "owner": "France Médias Monde",
+    "funding": "public"
+  }
+]

@@ -1,0 +1,51 @@
+﻿pair_id,lang,similarity,source_a,title_a,source_b,title_b,same_story
+1,en,0.108,BBC News,Palestine Action group guilty of £1m factory damage,Al Jazeera English,"India’s electoral overhaul: Will Muslims, marginalised groups lose out?",لا
+2,en,0.119,BBC News,One-quarter of players say Tests most important format,Al Jazeera English,Italy’s Salvini calls Islam the country’s ‘number one problem’,لا
+3,ar,0.107,BBC عربي,"مقتل وإصابة ضباط سوريين في المملكة العربية السعودية إثر ""خطأ عرضي""",الجزيرة نت,لم يقرأ عرض العمل 10 أيام.. فحصل على راتب أعلى دون تفاوض,لا
+4,en,0.806,BBC News,Norway ousts Nobel Peace Prize chair in rare move,France 24,"In shock move, Norway's lawmakers oust Nobel Peace Prize chair",نعم
+5,en,0.112,Al Jazeera English,Four killed in Russian attack on Kyiv shopping centre,France 24,Ukraine: Projectile damages National Opera and German embassy in Kyiv,غير متأكد
+6,en,0.177,Al Jazeera English,"Six Israeli MPs defect from Bennett’s party, enter talks with Eisenkot",France 24,Eisenkot ally throws last-minute doubt on new Israeli government,غير متأكد
+7,en,0.11,BBC News,Voting open for World Sport Star of the Year - meet the contenders,France 24,'Music is a pure act of love': Portuguese Fado star Mariza,لا
+8,en,0.584,Al Jazeera English,"Six Israeli MPs defect from Bennett’s party, enter talks with Eisenkot",France 24,🔴 Israeli MPs break from leader Naftali Bennett to enter coalition talks with Eisenkot,نعم
+9,ar,0.108,BBC عربي,إيران تهدد باستهداف البنية التحتية للطاقة في المنطقة إذا هوجمت منشآتها,الجزيرة نت,مسلمو إيطاليا.. مواطنة تحت الاختبار,لا
+10,en,0.453,BBC News,"'It's completely off the charts': El Niño phenomenon is strongest since records began, UN declares",Al Jazeera English,"‘Strongest El Nino on record’ to peak in December-January, UN warns",نعم
+11,ar,0.408,BBC عربي,"مقتل وإصابة ضباط سوريين في المملكة العربية السعودية إثر ""خطأ عرضي""",فرانس 24,مقتل أربعة ضباط سوريين في حادث بحري خلال تدريب عسكري في السعودية,غير متأكد
+12,en,0.427,BBC News,Russia strikes shopping centre as wave of deadly attacks causes chaos in Kyiv,Al Jazeera English,Four killed in Russian attack on Kyiv shopping centre,غير متأكد
+13,en,0.185,Al Jazeera English,"Nvidia’s Jensen Huang to face the US Senate: What to know, what’s at stake",France 24,Nvidia's top lawyer contradicts Huang testimony in widening inquiry,لا
+14,ar,0.121,BBC عربي,روبيو يحذّر من امتداد حرب أوكرانيا إلى دول أخرى وسط تصاعد الهجمات,الجزيرة نت,تصاعد الهجرة غير النظامية من السنغال إلى جزر الكناري الإسبانية,لا
+15,en,0.195,BBC News,Five things that could shape this year's Scottish Budget,Al Jazeera English,Five-year-old boy drowns in Gaza as winter storm floods worsen,لا
+16,ar,0.119,الجزيرة نت,لماذا تنحسر الحصبة في المغرب وتتمدد في السودان واليمن؟,فرانس 24,تعز اليمنية بين الحصار والعطش.. تحذيرات أممية من كارثة إنسانية,لا
+17,en,0.101,BBC News,Early flu surge sees more patients in hospital than recent years,France 24,More than 100 feared dead on migrant boat off Mauritania,لا
+18,en,0.113,Al Jazeera English,Is the US economy too dependent on AI?,France 24,AI's business revolution: Why companies need to rethink the way they work,لا
+19,en,0.315,Al Jazeera English,"Nvidia’s Jensen Huang to face the US Senate: What to know, what’s at stake",France 24,Nvidia grilled by US Congress: Top lawyer contradicts CEO Jensen Huang on key issues,نعم
+20,ar,0.169,الجزيرة نت,فرنسا.. لوبان تتعهد بإلغاء الاعتراف بفلسطين إذا فازت بالرئاسة,فرانس 24,فرنسا: ما سر صعود المرشح اليميني دافيد ليسنار في استطلاعات الحملة الانتخابية الرئاسية؟,غير متأكد
+21,ar,0.314,BBC عربي,هل يتمكن آيزنكوت من تشكيل حكومة إسرائيلية دون العرب؟ - مقال في الغارديان,فرانس 24,"نواب من كتلة بينيت يعلنون مواصلة المفاوضات مع آيزنكوت بصفة مستقلة ""بهدف تشكيل حكومة"" إسرائيلية",غير متأكد
+22,en,0.0,Al Jazeera English,UNRWA chief says agency fired 70 Gaza workers over risk of Israeli attacks,France 24,Eisenkot's path to ousting Netanyahu narrows as coalition ally sets new demand,لا
+23,en,0.262,Al Jazeera English,"Bennett’s party dumps him: What it means for Eisenkot, Israel gov’t talks",France 24,🔴 Israeli MPs break from leader Naftali Bennett to enter coalition talks with Eisenkot,غير متأكد
+24,en,0.356,Al Jazeera English,Live: Nvidia CEO Jensen Huang to face US Senate hearing over China ties,France 24,Nvidia grilled by US Congress: Top lawyer contradicts CEO Jensen Huang on key issues,نعم
+25,ar,0.281,BBC عربي,هل يتمكن آيزنكوت من تشكيل حكومة إسرائيلية دون العرب؟ - مقال في الغارديان,فرانس 24,إسرائيل: بينيت يعقّد مهمة آيزنكوت عقب رفضه المشاركة في حكومة مدعومة من القائمة العربية المشتركة,غير متأكد
+26,ar,0.26,BBC عربي,هل يتمكن آيزنكوت من تشكيل حكومة إسرائيلية دون العرب؟ - مقال في الغارديان,فرانس 24,قبل انتهاء المهلة الدستورية.. بينيت ينسف حسابات آيزنكوت الحكومية في إسرائيل,نعم
+27,en,0.294,BBC News,"Suspected China spy Alice Huang asked Jensen Huang for Nvidia job, says lawmaker",Al Jazeera English,"Nvidia’s Jensen Huang to face the US Senate: What to know, what’s at stake",نعم
+28,en,0.184,BBC News,Tech companies issue urgent call for advanced security over AI threat,France 24,AI's business revolution: Why companies need to rethink the way they work,غير متأكد
+29,ar,0.0,BBC عربي,الكونغرس الأمريكي يقر مشروع قانون لإلزام إدارة ترامب بنشر مزيد من ملفات إبستين,الجزيرة نت,صور الأقمار الاصطناعية تكشف تمددا متسارعا لمخيمات النزوح في السودان,لا
+30,en,0.0,BBC News,"Children in England still being left behind because of where they live, Ofsted warns",Al Jazeera English,Italy’s Salvini calls Islam the country’s ‘number one problem’,لا
+31,en,0.0,BBC News,Five things that could shape this year's Scottish Budget,Al Jazeera English,North Korea’s taekwondo added to UNESCO’s Intangible Cultural Heritage list,لا
+32,en,0.108,BBC News,Electricity grid operator boss resigns as government backs fresh leadership,France 24,Eisenkot ally throws last-minute doubt on new Israeli government,لا
+33,en,0.113,BBC News,Tech companies issue urgent call for advanced security over AI threat,Al Jazeera English,Is the US economy too dependent on AI?,لا
+34,en,0.129,BBC News,Got the winter itch? Here's why and how to treat it,Al Jazeera English,Five-year-old boy drowns in Gaza as winter storm floods worsen,لا
+35,en,0.124,Al Jazeera English,Spain’s far-right turn is about more than politics,France 24,More than 100 feared dead on migrant boat off Mauritania,لا
+36,ar,0.114,الجزيرة نت,لأول مرة.. السيارات الصينية تتجاوز اليابانية في أوروبا,فرانس 24,أوروبا أمام تفوق عسكري روسي: محادثة مسربة لماكرون؟,لا
+37,en,0.129,Al Jazeera English,Spain’s far-right turn is about more than politics,France 24,"FRANCE 24 turns 20: InfoMigrants, migration news to counter misinformation",لا
+38,en,0.197,BBC News,"Suspected China spy Alice Huang asked Jensen Huang for Nvidia job, says lawmaker",France 24,Nvidia's top lawyer contradicts Huang testimony in widening inquiry,غير متأكد
+39,en,0.107,BBC News,"Children in England still being left behind because of where they live, Ofsted warns",France 24,Macron's long shadow: What legacy will French president leave behind?,لا
+40,en,0.109,BBC News,Early flu surge sees more patients in hospital than recent years,Al Jazeera English,Spain’s far-right turn is about more than politics,لا
+41,ar,0.129,الجزيرة نت,مسلمو إيطاليا.. مواطنة تحت الاختبار,فرانس 24,غزة: خيام النازحين والمستشفيات تحت أمطار شتاء لا يرحم,لا
+42,ar,0.151,الجزيرة نت,دعوات للنفير في واشنطن ولندن ترسم خطا أحمر.. من يروض الذكاء الاصطناعي؟,فرانس 24,كوريا الجنوبية: إحياء الموتى بالذكاء الاصطناعي.. تكنولوجيا تثير الجدل!,لا
+43,ar,0.127,الجزيرة نت,لماذا تنحسر الحصبة في المغرب وتتمدد في السودان واليمن؟,فرانس 24,من الصحراء الغربية إلى غزة: ما رهانات الشراكة العسكرية الإسرائيلية-المغربية؟,لا
+44,en,0.114,Al Jazeera English,Four killed in Russian attack on Kyiv shopping centre,France 24,"Russian strikes leave 24 dead across Ukraine, Opera and German embassy hit",غير متأكد
+45,en,0.339,BBC News,"Suspected China spy Alice Huang asked Jensen Huang for Nvidia job, says lawmaker",Al Jazeera English,Live: Nvidia CEO Jensen Huang to face US Senate hearing over China ties,نعم
+46,en,0.123,BBC News,Bielle-Biarrey to miss Six Nations after leg break,Al Jazeera English,"Six Israeli MPs defect from Bennett’s party, enter talks with Eisenkot",لا
+47,en,0.124,BBC News,Damon Albarn could face ban for speeding at 95mph,Al Jazeera English,"Nvidia’s Jensen Huang to face the US Senate: What to know, what’s at stake",لا
+48,en,0.155,Al Jazeera English,Live: Nvidia CEO Jensen Huang to face US Senate hearing over China ties,France 24,Nvidia's top lawyer contradicts Huang testimony in widening inquiry,غير متأكد
+49,en,0.104,BBC News,Cyber security and quantum warning - how worried should we be?,Al Jazeera English,Trump’s cyber chief pick bought Oracle shares before announcing $7bn deal,لا
+50,en,0.23,BBC News,"Suspected China spy Alice Huang asked Jensen Huang for Nvidia job, says lawmaker",France 24,Nvidia grilled by US Congress: Top lawyer contradicts CEO Jensen Huang on key issues,غير متأكد

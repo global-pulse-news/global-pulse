@@ -1,0 +1,56 @@
+"""Command line:
+  python -m gp run      [--db PATH] [--sources PATH]   cleanup, fetch, cluster, classify
+  python -m gp init | cleanup | cluster [--db PATH]
+  python -m gp pairs    --out pairs.csv [--db PATH]     50 headline pairs to label
+  python -m gp calibrate pairs.csv                      precision/recall per threshold
+"""
+import argparse
+import sys
+
+from .calibrate import best, evaluate_file, export_pairs
+from .classify import classify
+from .cluster import THRESHOLD, cluster
+from .db import cleanup, connect, init_db, vacuum
+from .fetch import fetch_all, load_sources
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="gp")
+    p.add_argument("command", choices=["run", "init", "cleanup", "cluster", "classify", "pairs", "calibrate"])
+    p.add_argument("file", nargs="?", help="labelled CSV for calibrate")
+    p.add_argument("--db", default="data/global_pulse.db")
+    p.add_argument("--sources", default="sources.json")
+    p.add_argument("--out", default="pairs.csv")
+    p.add_argument("--threshold", type=float, default=THRESHOLD)
+    args = p.parse_args(argv)
+
+    if args.command == "calibrate":
+        results, n = evaluate_file(args.file)
+        print(f"labelled pairs: {n}")
+        print("threshold  tp  fp  fn  precision  recall  f1")
+        for r in results:
+            print(f"{r['threshold']:>9}  {r['tp']:>2}  {r['fp']:>2}  {r['fn']:>2}"
+                  f"  {r['precision']:>9}  {r['recall']:>6}  {r['f1']}")
+        print("best:", best(results))
+        return 0
+
+    conn = connect(args.db)
+    init_db(conn)
+    if args.command in ("run", "cleanup"):
+        print("deleted:", cleanup(conn))
+    if args.command == "run":
+        for sid, status in fetch_all(conn, load_sources(args.sources)).items():
+            print(f"{sid}: {status}")
+    if args.command in ("run", "cluster"):
+        print("clustered:", cluster(conn, threshold=args.threshold))
+    if args.command in ("run", "cluster", "classify"):
+        print("classified:", classify(conn))
+    if args.command == "pairs":
+        print("pairs written:", export_pairs(conn, args.out), "->", args.out)
+    vacuum(conn)
+    conn.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
