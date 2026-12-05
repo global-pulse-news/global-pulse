@@ -1,11 +1,12 @@
 """Command line:
-  python -m gp run      [--db PATH] [--sources PATH]   cleanup, fetch, cluster, classify
-  python -m gp init | cleanup | cluster [--db PATH]
+  python -m gp run      [--db PATH] [--sources PATH]   cleanup, fetch, cluster, classify, rank
+  python -m gp init | cleanup | cluster | classify | rank [--db PATH]
   python -m gp pairs    --out pairs.csv [--db PATH]     50 headline pairs to label
   python -m gp calibrate pairs.csv                      precision/recall per threshold
   python -m gp summary  [--db PATH] [--limit N]         Markdown dashboard report
 """
 import argparse
+from pathlib import Path
 import sys
 
 from .calibrate import best, evaluate_file, export_pairs
@@ -13,6 +14,7 @@ from .classify import classify
 from .cluster import THRESHOLD, cluster
 from .db import cleanup, connect, init_db, vacuum
 from .fetch import fetch_all, load_sources
+from .rank import rank
 from .summary import build_summary
 
 
@@ -20,7 +22,7 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="gp")
     p.add_argument(
         "command",
-        choices=["run", "init", "cleanup", "cluster", "classify", "pairs", "calibrate", "summary"],
+        choices=["run", "init", "cleanup", "cluster", "classify", "rank", "pairs", "calibrate", "summary"],
     )
     p.add_argument("file", nargs="?", help="labelled CSV for calibrate")
     p.add_argument("--db", default="data/global_pulse.db")
@@ -48,13 +50,20 @@ def main(argv=None) -> int:
         return 0
     if args.command in ("run", "cleanup"):
         print("deleted:", cleanup(conn))
+
+    loaded_sources = None
     if args.command == "run":
-        for sid, status in fetch_all(conn, load_sources(args.sources)).items():
+        loaded_sources = load_sources(args.sources)
+        for sid, status in fetch_all(conn, loaded_sources).items():
             print(f"{sid}: {status}")
     if args.command in ("run", "cluster"):
         print("clustered:", cluster(conn, threshold=args.threshold))
     if args.command in ("run", "cluster", "classify"):
         print("classified:", classify(conn))
+    if args.command in ("run", "rank"):
+        if loaded_sources is None and Path(args.sources).exists():
+            loaded_sources = load_sources(args.sources)
+        print("ranked:", rank(conn, sources=loaded_sources))
     if args.command == "pairs":
         print("pairs written:", export_pairs(conn, args.out), "->", args.out)
     vacuum(conn)

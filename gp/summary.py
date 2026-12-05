@@ -61,10 +61,10 @@ def _render_stories_table(
 ) -> list[str]:
     rows = conn.execute(
         """
-        SELECT id, rep_title, iptc_code, source_count, last_seen
+        SELECT id, rep_title, iptc_code, source_count, importance, rank_reason, last_seen
         FROM stories
         WHERE lang = ?
-        ORDER BY source_count DESC, last_seen DESC, id DESC
+        ORDER BY importance DESC, source_count DESC, last_seen DESC, id DESC
         LIMIT ?
         """,
         (lang, limit),
@@ -77,16 +77,31 @@ def _render_stories_table(
         return lines
 
     links = _fetch_story_links(conn, [r["id"] for r in rows])
-    lines.append("| # | العنوان | التصنيف | المصادر | آخر تحديث |")
-    lines.append("|---:|---|---:|---|---|")
+    lines.append("| # | الأهمية | العنوان | التصنيف | المصادر | آخر تحديث |")
+    lines.append("|---:|---:|---|---:|---|---|")
     for idx, r in enumerate(rows, 1):
         cat = _esc(r["iptc_code"]) or "غير مصنّف"
         src_links = " • ".join(links.get(r["id"], [])) or "-"
+        imp = f"**{r['importance']:.2f}**"
         lines.append(
-            f"| {idx} | {_esc(r['rep_title'])} | `{cat}` | "
+            f"| {idx} | {imp} | {_esc(r['rep_title'])} | `{cat}` | "
             f"**{r['source_count']}** ({src_links}) | {_fmt_time(r['last_seen'])} |"
         )
     lines.append("")
+
+    reasons = [r for r in rows[:10] if r["rank_reason"]]
+    if reasons:
+        lines.append("<details>")
+        lines.append(f"<summary>تفاصيل معادلة الترتيب لأبرز {len(reasons)} قصص ({lang})</summary>")
+        lines.append("")
+        lines.append("| العنوان | سبب الترتيب |")
+        lines.append("|---|---|")
+        for r in reasons:
+            lines.append(f"| {_esc(r['rep_title'])[:70]} | `{_esc(r['rank_reason'])}` |")
+        lines.append("")
+        lines.append("</details>")
+        lines.append("")
+
     return lines
 
 
