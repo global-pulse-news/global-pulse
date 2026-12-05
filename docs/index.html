@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <title>Global Pulse — نبض العالم</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -102,16 +103,11 @@
       gap: 12px;
     }
 
-    .brand-mark {
+    .brand-logo {
       width: 38px;
       height: 38px;
       border-radius: 10px;
-      background: var(--accent);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 16px;
+      display: block;
       flex-shrink: 0;
     }
 
@@ -520,7 +516,7 @@
   <header>
     <div class="container header-inner">
       <div class="brand">
-        <div class="brand-mark">GP</div>
+        <img class="brand-logo" src="./logo.svg" alt="Global Pulse" width="38" height="38" />
         <div>
           <h1 id="brandTitle">نبض العالم — Global Pulse</h1>
           <p id="brandSubtitle">رصد إخباري محايد بقواعد شفافة بلا نماذج لغوية</p>
@@ -606,7 +602,7 @@
         thStatus: "الحالة",
         thItems: "العناصر",
         thFetched: "آخر جلب",
-        footer: "معادلة الترتيب الحتمية: الأهمية = log₂(1 + الملاك المستقلين) × تنوّع التمويل × 0.5^(العمر بالساعات / 12). لا يُفضَّل أي مصدر على آخر داخل القصة الواحدة.",
+        footer: "معادلة الترتيب الحتمية: الأهمية = log₂(1 + الملاك المستقلين) × تنوّع التمويل × 0.5^(العمر بالساعات / 12). لا يُفضَّل أي مصدر على آخر داخل القصة الواحدة.",
         funding: {
           public: "إعلام عام",
           state_funded: "مموّل حكومياً",

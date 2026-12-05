@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Global Pulse Logo">
+  <defs>
+    <linearGradient id="gpBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f766e" />
+      <stop offset="100%" stop-color="#115e59" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#gpBg)" />
+
+  
+  <circle cx="256" cy="256" r="154" fill="none" stroke="#ccfbf1" stroke-opacity="0.28" stroke-width="8" />
+
+  
+  <ellipse cx="256" cy="256" rx="88" ry="154" fill="none" stroke="#e6fffa" stroke-opacity="0.32" stroke-width="6" />
+  <line x1="102" y1="256" x2="410" y2="256" stroke="#e6fffa" stroke-opacity="0.28" stroke-width="6" />
+
+  
+  <circle cx="132" cy="256" r="11" fill="#ffffff" />
+  <circle cx="380" cy="256" r="11" fill="#f59e0b" />
+
+  
+  <path d="M 78 256 L 166 256 L 198 188 L 236 334 L 274 156 L 312 296 L 340 256 L 434 256" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
