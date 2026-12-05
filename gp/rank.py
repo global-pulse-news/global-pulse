@@ -12,8 +12,11 @@ Score formula:
 Within a single story, sources are never ranked by outlet preference.
 """
 from collections import defaultdict
+from collections.abc import Mapping
 from datetime import datetime
+import json
 import math
+from pathlib import Path
 import sqlite3
 
 from .timeutil import from_iso, utcnow
@@ -23,17 +26,31 @@ DIVERSITY_STEP = 0.15
 MAX_DIVERSITY_MULT = 1.45
 
 
-def _source_meta_map(sources: list[dict] | None) -> dict[str, dict[str, str]]:
+def _field(obj, key: str) -> str:
+    if isinstance(obj, Mapping):
+        val = obj.get(key)
+    else:
+        val = getattr(obj, key, None)
+    return str(val).strip() if val is not None else ""
+
+
+def _source_meta_map(sources: list | str | Path | None) -> dict[str, dict[str, str]]:
     if not sources:
         return {}
+    if isinstance(sources, (str, Path)):
+        path = Path(sources)
+        if not path.exists():
+            return {}
+        sources = json.loads(path.read_text(encoding="utf-8"))
+
     meta: dict[str, dict[str, str]] = {}
     for s in sources:
-        name = (s.get("name") or "").strip()
+        name = _field(s, "name")
         if not name:
             continue
         meta[name] = {
-            "owner": (s.get("owner") or name).strip(),
-            "funding": (s.get("funding") or "").strip().lower(),
+            "owner": _field(s, "owner") or name,
+            "funding": _field(s, "funding").lower(),
         }
     return meta
 
@@ -77,7 +94,7 @@ def score_story(
 
 def rank(
     conn: sqlite3.Connection,
-    sources: list[dict] | None = None,
+    sources: list | str | Path | None = None,
     now: datetime | None = None,
 ) -> dict[str, int]:
     """Recompute importance and rank_reason for all stored stories."""
