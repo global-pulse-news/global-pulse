@@ -196,4 +196,26 @@ def build_summary(conn: sqlite3.Connection, limit: int = 15) -> str:
         lines.append("</details>")
         lines.append("")
 
+    unclass_rows = conn.execute(
+        """
+        SELECT lang, rep_title, source_count, last_seen
+        FROM review_unclassified
+        LIMIT 70
+        """
+    ).fetchall()
+
+    if unclass_rows:
+        lines.append("<details>")
+        lines.append(f"<summary>قصص غير مصنّفة للمراجعة ({len(unclass_rows)})</summary>")
+        lines.append("")
+        lines.append("| اللغة | المصادر | العنوان | آخر تحديث |")
+        lines.append("|---|---:|---|---|")
+        for u in unclass_rows:
+            lines.append(
+                f"| `{_esc(u['lang'])}` | {u['source_count']} | {_esc(u['rep_title'])} | {_fmt_time(u['last_seen'])} |"
+            )
+        lines.append("")
+        lines.append("</details>")
+        lines.append("")
+
     return "\n".join(lines)
