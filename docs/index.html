@@ -297,6 +297,8 @@
       user-select: none;
     }
 
+    a.toggle-chip { text-decoration: none; }
+
     .toggle-chip.active {
       background: var(--accent-soft);
       border-color: var(--accent);
@@ -590,6 +592,7 @@
       <select id="topicSelect"></select>
       <select id="sortSelect"></select>
       <button type="button" id="multiBtn" class="toggle-chip">متعددة المصادر فقط (≥ 2)</button>
+      <a class="toggle-chip" id="addSourceBtn" href="https://github.com/global-pulse-news/global-pulse/issues/new?template=add-source.yml" target="_blank" rel="noopener">➕ أضف مصدراً</a>
     </section>
 
     <div class="results-meta">
@@ -630,6 +633,8 @@
         allTopics: "كل التصنيفات (IPTC)",
         unclassified: "غير مصنّف",
         multiOnly: "متعددة المصادر فقط (≥ 2)",
+        addSource: "➕ أضف مصدراً",
+        addSourceTooltip: "لإدارة المشروع فقط",
         sortImportance: "الترتيب: الأهمية (المعادلة)",
         sortRecent: "الترتيب: الأحدث",
         sortSources: "الترتيب: الأكثر مصادر",
@@ -695,6 +700,8 @@
         allTopics: "All IPTC Topics",
         unclassified: "Unclassified",
         multiOnly: "Multi-source only (≥ 2)",
+        addSource: "➕ Add a source",
+        addSourceTooltip: "Project maintainers only",
         sortImportance: "Sort: Importance (Formula)",
         sortRecent: "Sort: Most Recent",
         sortSources: "Sort: Most Sources",
@@ -842,6 +849,8 @@
       document.getElementById("brandSubtitle").textContent = t.subtitle;
       document.getElementById("searchInput").placeholder = t.searchPlaceholder;
       document.getElementById("multiBtn").textContent = t.multiOnly;
+      document.getElementById("addSourceBtn").textContent = t.addSource;
+      document.getElementById("addSourceBtn").title = t.addSourceTooltip;
       document.getElementById("footerNote").textContent = t.footer;
 
       const sortSelect = document.getElementById("sortSelect");

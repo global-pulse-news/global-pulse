@@ -1,0 +1,51 @@
+name: أضف مصدراً — Add a source
+description: إضافة خلاصة RSS جديدة إلى نبض العالم (لأصحاب صلاحية الكتابة فقط)
+title: "[مصدر] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        املأ الحقول ثم اضغط **Submit new issue** (أو **Create**). يُفحص الرابط آلياً ويصلك الرد في الصفحة نفسها.
+  - type: input
+    id: name
+    attributes:
+      label: اسم المصدر
+      description: كما سيراه القارئ
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: رابط خلاصة RSS
+      description: رابط الخلاصة نفسها، لا الصفحة الرئيسية
+      placeholder: https://example.com/rss.xml
+    validations:
+      required: true
+  - type: dropdown
+    id: lang
+    attributes:
+      label: لغة الأخبار
+      options:
+        - ar — العربية
+        - en — English
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: المؤسسة المالكة
+      description: إن كان للمؤسسة مصدر مضاف، فاكتب اسمها كما يظهر في جدول المصادر
+    validations:
+      required: true
+  - type: dropdown
+    id: funding
+    attributes:
+      label: نوع التمويل
+      description: يظهر للقراء، فتحقق منه من مصدر موثوق
+      options:
+        - public — إعلام عام
+        - state_funded — مموّل حكومياً
+        - commercial — تجاري
+        - foundation_nonprofit — مؤسسة غير ربحية
+    validations:
+      required: true

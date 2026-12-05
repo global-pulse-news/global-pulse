@@ -1,0 +1,73 @@
+name: add-source
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+jobs:
+  add:
+    if: startsWith(github.event.issue.title, '[مصدر]') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+      # Anyone can open an issue on a public repository, so check the person first.
+      - name: Check permission
+        id: perm
+        env:
+          AUTHOR: ${{ github.event.issue.user.login }}
+          SENDER: ${{ github.event.sender.login }}
+        run: |
+          allowed=true
+          for who in "$AUTHOR" "$SENDER"; do
+            level=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$who/permission" -q .permission || echo none)
+            case "$level" in admin|write) ;; *) allowed=false ;; esac
+          done
+          echo "allowed=$allowed" >> "$GITHUB_OUTPUT"
+          if [ "$allowed" = false ]; then
+            gh issue close "$ISSUE" --comment "إضافة المصادر متاحة لإدارة المشروع فقط."
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.perm.outputs.allowed == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Validate and add
+        if: steps.perm.outputs.allowed == 'true'
+        env:
+          # The issue text is untrusted: it reaches Python only through the environment.
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          pip install -r requirements.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            code=0
+            python -m gp.addsource --sources sources.json --out "$RUNNER_TEMP/reply.md" || code=$?
+            if [ "$code" = 2 ]; then
+              gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/reply.md"
+              exit 0
+            fi
+            [ "$code" = 0 ] || exit "$code"
+            git commit -qm "Add source requested in issue #$ISSUE" sources.json
+            if git push -q origin HEAD:main; then
+              gh workflow run hourly.yml --ref main
+              gh issue close "$ISSUE" --comment "$(cat "$RUNNER_TEMP/reply.md")"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - name: Report an unexpected failure
+        if: failure()
+        run: gh issue comment "$ISSUE" --body "⚠️ تعذّر تنفيذ الطلب بسبب خطأ تقني، ولم يُتحقق من إضافة المصدر. راجع سجل التشغيل في تبويب Actions."

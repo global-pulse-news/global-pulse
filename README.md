@@ -17,6 +17,10 @@ python -m unittest discover -s tests   # الاختبارات (تحتاج pyyaml
 
 قاعدة البيانات: `data/global_pulse.db`. المصادر: `sources.json`.
 
+## إضافة مصدر
+
+زر «أضف مصدراً» في اللوحة يفتح استمارة GitHub. يتحقق `add-source.yml` من صاحب الطلب (صلاحية كتابة) ومن الخلاصة، ثم يضيفها إلى `sources.json` ويشغّل التحديث.
+
 ## البنية
 
 | الملف | الوظيفة |
