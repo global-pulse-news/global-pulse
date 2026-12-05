@@ -3,6 +3,7 @@
   python -m gp init | cleanup | cluster [--db PATH]
   python -m gp pairs    --out pairs.csv [--db PATH]     50 headline pairs to label
   python -m gp calibrate pairs.csv                      precision/recall per threshold
+  python -m gp summary  [--db PATH] [--limit N]         Markdown dashboard report
 """
 import argparse
 import sys
@@ -12,16 +13,21 @@ from .classify import classify
 from .cluster import THRESHOLD, cluster
 from .db import cleanup, connect, init_db, vacuum
 from .fetch import fetch_all, load_sources
+from .summary import build_summary
 
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="gp")
-    p.add_argument("command", choices=["run", "init", "cleanup", "cluster", "classify", "pairs", "calibrate"])
+    p.add_argument(
+        "command",
+        choices=["run", "init", "cleanup", "cluster", "classify", "pairs", "calibrate", "summary"],
+    )
     p.add_argument("file", nargs="?", help="labelled CSV for calibrate")
     p.add_argument("--db", default="data/global_pulse.db")
     p.add_argument("--sources", default="sources.json")
     p.add_argument("--out", default="pairs.csv")
     p.add_argument("--threshold", type=float, default=THRESHOLD)
+    p.add_argument("--limit", type=int, default=15)
     args = p.parse_args(argv)
 
     if args.command == "calibrate":
@@ -36,6 +42,10 @@ def main(argv=None) -> int:
 
     conn = connect(args.db)
     init_db(conn)
+    if args.command == "summary":
+        print(build_summary(conn, limit=args.limit))
+        conn.close()
+        return 0
     if args.command in ("run", "cleanup"):
         print("deleted:", cleanup(conn))
     if args.command == "run":

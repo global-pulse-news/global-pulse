@@ -49,3 +49,5 @@ jobs:
               --title "Latest Global Pulse Data" \
               --notes "Rolling SQLite snapshot updated hourly by GitHub Actions."
           fi
+      - name: Write run summary
+        run: python -m gp summary --db data/global_pulse.db >> "$GITHUB_STEP_SUMMARY"
