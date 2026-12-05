@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Pulse — نبض العالم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --accent-ink: #115e59;
+      --badge-public-bg: #dbeafe;
+      --badge-public-fg: #1e40af;
+      --badge-state-bg: #fef3c7;
+      --badge-state-fg: #92400e;
+      --badge-comm-bg: #f3e8ff;
+      --badge-comm-fg: #6b21a8;
+      --badge-nonprofit-bg: #dcfce7;
+      --badge-nonprofit-fg: #166534;
+      --ok: #15803d;
+      --warn: #b45309;
+      --err: #b91c1c;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --radius: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #1f2937;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-soft: rgba(20, 184, 166, 0.14);
+      --accent-ink: #5eead4;
+      --badge-public-bg: rgba(59, 130, 246, 0.16);
+      --badge-public-fg: #93c5fd;
+      --badge-state-bg: rgba(245, 158, 11, 0.16);
+      --badge-state-fg: #fcd34d;
+      --badge-comm-bg: rgba(168, 85, 247, 0.16);
+      --badge-comm-fg: #d8b4fe;
+      --badge-nonprofit-bg: rgba(34, 197, 94, 0.16);
+      --badge-nonprofit-fg: #86efac;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "IBM Plex Sans Arabic", "Inter", system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[lang="en"] body {
+      font-family: "Inter", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+    }
+
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-switch button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover { background: var(--surface-alt); }
+
+    /* Stats strip */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0 14px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .stat-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Controls */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .controls input[type="search"],
+    .controls select {
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      outline: none;
+    }
+
+    .controls input[type="search"] {
+      flex: 1 1 220px;
+      min-width: 180px;
+    }
+
+    .controls select {
+      flex: 0 1 220px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .results-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Story Cards */
+    .stories-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .story-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .story-card.multi {
+      border-inline-start: 4px solid var(--accent);
+    }
+
+    .story-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .story-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .pill-score {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      border-color: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-multi {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .story-time {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .story-title {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* Side-by-side equal coverage grid */
+    .coverage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .coverage-grid.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .coverage-grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .outlet-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .outlet-box:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .outlet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .outlet-name {
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--accent-ink);
+    }
+
+    .funding-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .f-public { background: var(--badge-public-bg); color: var(--badge-public-fg); }
+    .f-state_funded { background: var(--badge-state-bg); color: var(--badge-state-fg); }
+    .f-commercial { background: var(--badge-comm-bg); color: var(--badge-comm-fg); }
+    .f-foundation_nonprofit { background: var(--badge-nonprofit-bg); color: var(--badge-nonprofit-fg); }
+
+    .outlet-headline {
+      font-size: 0.91rem;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .outlet-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      border-top: 1px dashed var(--border);
+      padding-top: 6px;
+    }
+
+    details.rank-explain {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    details.rank-explain summary {
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+    }
+
+    .rank-breakdown {
+      margin-top: 8px;
+      padding: 9px 12px;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.77rem;
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+    }
+
+    /* Sources health section */
+    .panel {
+      margin-top: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel summary {
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: start;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      background: var(--surface-alt);
+    }
+
+    .st-ok { color: var(--ok); font-weight: 600; }
+    .st-warn { color: var(--warn); font-weight: 600; }
+    .st-err { color: var(--err); font-weight: 600; }
+
+    footer {
+      margin: 28px 0 40px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 820px) {
+      .stats-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .coverage-grid.cols-3,
+      .coverage-grid.cols-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark">GP</div>
+        <div>
+          <h1 id="brandTitle">نبض العالم — Global Pulse</h1>
+          <p id="brandSubtitle">رصد إخباري محايد بقواعد شفافة بلا نماذج لغوية</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="lang-switch" role="tablist" aria-label="Language">
+          <button id="btnAr" class="active" type="button">العربية</button>
+          <button id="btnEn" type="button">English</button>
+        </div>
+        <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-bar" id="statsBar"></section>
+
+    <section class="controls">
+      <input type="search" id="searchInput" placeholder="ابحث في العناوين أو المصادر..." />
+      <select id="topicSelect"></select>
+      <select id="sortSelect"></select>
+      <button type="button" id="multiBtn" class="toggle-chip">متعددة المصادر فقط (≥ 2)</button>
+    </section>
+
+    <div class="results-meta">
+      <span id="resultsCount"></span>
+      <span id="updatedAt"></span>
+    </div>
+
+    <section class="stories-list" id="storiesList">
+      <div class="empty-state" id="loadingMsg">جاري تحميل البيانات...</div>
+    </section>
+
+    <details class="panel" id="sourcesPanel">
+      <summary id="sourcesSummary">شفافية وحالة المصادر المرصودة</summary>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="sourcesHead"></tr>
+          </thead>
+          <tbody id="sourcesBody"></tbody>
+        </table>
+      </div>
+    </details>
+
+    <footer id="footerNote"></footer>
+  </main>
+
+  <script>
+    const I18N = {
+      ar: {
+        title: "نبض العالم — Global Pulse",
+        subtitle: "رصد إخباري محايد بقواعد شفافة بلا نماذج لغوية — جميع الروايات جنباً إلى جنب",
+        searchPlaceholder: "ابحث في العناوين أو أسماء المصادر...",
+        allTopics: "كل التصنيفات (IPTC)",
+        unclassified: "غير مصنّف",
+        multiOnly: "متعددة المصادر فقط (≥ 2)",
+        sortImportance: "الترتيب: الأهمية (المعادلة)",
+        sortRecent: "الترتيب: الأحدث",
+        sortSources: "الترتيب: الأكثر مصادر",
+        statStories: "القصص المجمّعة",
+        statMulti: "قصص متعددة المصادر",
+        statClassified: "نسبة التصنيف",
+        statSources: "المصادر المرصودة",
+        statArticlesSub: (n) => `${n} مقالاً مخزّناً`,
+        statMultiSub: "تغطية متقابلة (≥ 2)",
+        statClassSub: (u) => `${u} بانتظار المراجعة`,
+        statSourcesSub: (ok) => `${ok} تعمل بنجاح`,
+        showing: (shown, total) => `عرض ${shown} من أصل ${total} قصة`,
+        updated: (t) => `آخر تحديث: ${t}`,
+        sourcesUnit: (n) => (n === 1 ? "مصدر واحد" : n === 2 ? "مصدران" : `${n} مصادر`),
+        importanceLabel: "الأهمية",
+        whyRank: "لماذا حصلت هذه القصة على هذا الترتيب؟",
+        ownerLabel: "المالك",
+        noResults: "لا توجد قصص مطابقة لمعايير التصفية الحالية.",
+        loadError: "تعذّر تحميل ملف البيانات data.json. تأكد من تشغيل GitHub Actions وتفعيل GitHub Pages.",
+        sourcesHeading: (n) => `شفافية وحالة المصادر المرصودة (${n})`,
+        thSource: "المصدر",
+        thLang: "اللغة",
+        thOwner: "المالك",
+        thFunding: "التمويل",
+        thStatus: "الحالة",
+        thItems: "العناصر",
+        thFetched: "آخر جلب",
+        footer: "معادلة الترتيب الحتمية: الأهمية = log₂(1 + الملاك المستقلين) × تنوّع التمويل × 0.5^(العمر بالساعات / 12). لا يُفضَّل أي مصدر على آخر داخل القصة الواحدة.",
+        funding: {
+          public: "إعلام عام",
+          state_funded: "مموّل حكومياً",
+          commercial: "تجاري",
+          foundation_nonprofit: "مؤسسة غير ربحية",
+        },
+        status: {
+          ok: "✅ يعمل",
+          not_modified: "➖ دون تغيير",
+          skipped_backoff: "⏸️ مؤجّل مؤقتاً",
+          error: "❌ خطأ",
+          unknown: "—",
+        },
+        agoNow: "الآن",
+        agoMin: (m) => `منذ ${m} د`,
+        agoHr: (h) => `منذ ${h} س`,
+        agoDay: (d) => `منذ ${d} يوم`,
+      },
+      en: {
+        title: "Global Pulse",
+        subtitle: "Neutral, transparent, rule-based news coverage — zero LLMs, narratives side-by-side",
+        searchPlaceholder: "Search headlines or outlets...",
+        allTopics: "All IPTC Topics",
+        unclassified: "Unclassified",
+        multiOnly: "Multi-source only (≥ 2)",
+        sortImportance: "Sort: Importance (Formula)",
+        sortRecent: "Sort: Most Recent",
+        sortSources: "Sort: Most Sources",
+        statStories: "Grouped Stories",
+        statMulti: "Multi-Source Stories",
+        statClassified: "Classification Rate",
+        statSources: "Monitored Sources",
+        statArticlesSub: (n) => `${n} stored articles`,
+        statMultiSub: "Side-by-side (≥ 2 outlets)",
+        statClassSub: (u) => `${u} pending review`,
+        statSourcesSub: (ok) => `${ok} healthy`,
+        showing: (shown, total) => `Showing ${shown} of ${total} stories`,
+        updated: (t) => `Last updated: ${t}`,
+        sourcesUnit: (n) => (n === 1 ? "1 source" : `${n} sources`),
+        importanceLabel: "Score",
+        whyRank: "Why is this story ranked here?",
+        ownerLabel: "Owner",
+        noResults: "No stories match your current filters.",
+        loadError: "Could not load data.json. Ensure the hourly workflow has deployed to GitHub Pages.",
+        sourcesHeading: (n) => `Monitored Sources: Ownership, Funding & Health (${n})`,
+        thSource: "Outlet",
+        thLang: "Lang",
+        thOwner: "Owner",
+        thFunding: "Funding",
+        thStatus: "Status",
+        thItems: "Items",
+        thFetched: "Last Fetch",
+        footer: "Deterministic formula: importance = log₂(1 + unique_owners) × funding_diversity × 0.5^(age_hours / 12). Within each story, outlets are displayed alphabetically with equal visual weight.",
+        funding: {
+          public: "Public",
+          state_funded: "State-funded",
+          commercial: "Commercial",
+          foundation_nonprofit: "Nonprofit",
+        },
+        status: {
+          ok: "✅ ok",
+          not_modified: "➖ unchanged",
+          skipped_backoff: "⏸️ backoff",
+          error: "❌ error",
+          unknown: "—",
+        },
+        agoNow: "just now",
+        agoMin: (m) => `${m}m ago`,
+        agoHr: (h) => `${h}h ago`,
+        agoDay: (d) => `${d}d ago`,
+      },
+    };
+
+    const state = {
+      data: null,
+      lang: localStorage.getItem("gp_lang") === "en" ? "en" : "ar",
+      topic: "all",
+      sort: "importance",
+      multiOnly: false,
+      query: "",
+    };
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(url) {
+      const u = String(url ?? "").trim();
+      return /^https?:\/\//i.test(u) ? u : "#";
+    }
+
+    function formatRelative(iso, lang) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      const diffMin = Math.max(0, Math.floor((Date.now() - d.getTime()) / 60000));
+      const t = I18N[lang];
+      if (diffMin < 2) return t.agoNow;
+      if (diffMin < 60) return t.agoMin(diffMin);
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 48) return t.agoHr(diffHr);
+      return t.agoDay(Math.floor(diffHr / 24));
+    }
+
+    function formatLocalTime(iso, lang) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleString(lang === "ar" ? "ar-EG" : "en-GB", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    function topicLabel(code) {
+      const t = I18N[state.lang];
+      if (!code) return t.unclassified;
+      const entry = state.data?.topics?.[code];
+      return entry ? entry[state.lang] : code;
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("gp_theme", theme);
+      document.getElementById("themeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem("gp_theme");
+      if (saved === "dark" || saved === "light") {
+        applyTheme(saved);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+    }
+
+    function applyLanguage() {
+      const lang = state.lang;
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      localStorage.setItem("gp_lang", lang);
+
+      document.getElementById("btnAr").classList.toggle("active", lang === "ar");
+      document.getElementById("btnEn").classList.toggle("active", lang === "en");
+      document.getElementById("brandTitle").textContent = t.title;
+      document.getElementById("brandSubtitle").textContent = t.subtitle;
+      document.getElementById("searchInput").placeholder = t.searchPlaceholder;
+      document.getElementById("multiBtn").textContent = t.multiOnly;
+      document.getElementById("footerNote").textContent = t.footer;
+
+      const sortSelect = document.getElementById("sortSelect");
+      sortSelect.innerHTML = `
+        <option value="importance">${esc(t.sortImportance)}</option>
+        <option value="recent">${esc(t.sortRecent)}</option>
+        <option value="sources">${esc(t.sortSources)}</option>
+      `;
+      sortSelect.value = state.sort;
+    }
+
+    function renderStats() {
+      const d = state.data;
+      const t = I18N[state.lang];
+      const byLang = d.stats.by_lang?.[state.lang] || { total: 0, multi: 0, unclassified: 0 };
+      const classifiedPct = byLang.total > 0
+        ? Math.round(((byLang.total - byLang.unclassified) / byLang.total) * 100)
+        : 0;
+      const healthySources = d.sources.filter((s) => s.status === "ok" || s.status === "not_modified").length;
+
+      document.getElementById("statsBar").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">${esc(t.statStories)}</div>
+          <div class="stat-value">${byLang.total}</div>
+          <div class="stat-sub">${esc(t.statArticlesSub(d.stats.articles))}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">${esc(t.statMulti)}</div>
+          <div class="stat-value">${byLang.multi}</div>
+          <div class="stat-sub">${esc(t.statMultiSub)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">${esc(t.statClassified)}</div>
+          <div class="stat-value">${classifiedPct}%</div>
+          <div class="stat-sub">${esc(t.statClassSub(byLang.unclassified))}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">${esc(t.statSources)}</div>
+          <div class="stat-value">${d.stats.sources_count}</div>
+          <div class="stat-sub">${esc(t.statSourcesSub(healthySources))}</div>
+        </div>
+      `;
+
+      document.getElementById("updatedAt").textContent = t.updated(formatLocalTime(d.generated_at, state.lang));
+    }
+
+    function renderTopicsDropdown() {
+      const t = I18N[state.lang];
+      const langStories = state.data.stories.filter((s) => s.lang === state.lang);
+      const counts = {};
+      for (const s of langStories) {
+        const k = s.iptc_code || "__unclassified__";
+        counts[k] = (counts[k] || 0) + 1;
+      }
+
+      const opts = [`<option value="all">${esc(t.allTopics)} (${langStories.length})</option>`];
+      const codes = Object.keys(counts)
+        .filter((k) => k !== "__unclassified__")
+        .sort((a, b) => counts[b] - counts[a]);
+
+      for (const code of codes) {
+        opts.push(`<option value="${esc(code)}">${esc(topicLabel(code))} (${counts[code]})</option>`);
+      }
+      if (counts.__unclassified__) {
+        opts.push(`<option value="__unclassified__">${esc(t.unclassified)} (${counts.__unclassified__})</option>`);
+      }
+
+      const sel = document.getElementById("topicSelect");
+      sel.innerHTML = opts.join("");
+      if ([...sel.options].some((o) => o.value === state.topic)) {
+        sel.value = state.topic;
+      } else {
+        state.topic = "all";
+        sel.value = "all";
+      }
+    }
+
+    function renderStories() {
+      const t = I18N[state.lang];
+      const allLang = state.data.stories.filter((s) => s.lang === state.lang);
+      const q = state.query.trim().toLowerCase();
+
+      let list = allLang.filter((s) => {
+        if (state.multiOnly && s.source_count < 2) return false;
+        if (state.topic === "__unclassified__" && s.iptc_code) return false;
+        if (state.topic !== "all" && state.topic !== "__unclassified__" && s.iptc_code !== state.topic) return false;
+        if (q) {
+          const hay = [
+            s.title,
+            ...s.sources.map((x) => `${x.name} ${x.title} ${x.owner}`),
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list = [...list].sort((a, b) => {
+        if (state.sort === "recent") return (b.last_seen || "").localeCompare(a.last_seen || "");
+        if (state.sort === "sources") return (b.source_count - a.source_count) || (b.importance - a.importance);
+        return (b.importance - a.importance) || (b.source_count - a.source_count);
+      });
+
+      document.getElementById("resultsCount").textContent = t.showing(list.length, allLang.length);
+      const container = document.getElementById("storiesList");
+
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state">${esc(t.noResults)}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((s) => {
+        const isMulti = s.source_count >= 2;
+        const gridClass = s.sources.length >= 3 ? "cols-3" : s.sources.length === 2 ? "cols-2" : "";
+        const outletsHtml = s.sources.map((src) => {
+          const fKey = src.funding || "";
+          const fLabel = t.funding[fKey] || fKey;
+          const fBadge = fLabel
+            ? `<span class="funding-tag f-${esc(fKey)}">${esc(fLabel)}</span>`
+            : "";
+          return `
+            <a class="outlet-box" href="${esc(safeUrl(src.url))}" target="_blank" rel="noopener noreferrer">
+              <div class="outlet-head">
+                <span class="outlet-name">${esc(src.name)} ↗</span>
+                ${fBadge}
+              </div>
+              <div class="outlet-headline">${esc(src.title)}</div>
+              <div class="outlet-meta">
+                <span>${esc(t.ownerLabel)}: ${esc(src.owner)}</span>
+                <span>${esc(formatRelative(src.published_at, state.lang))}</span>
+              </div>
+            </a>
+          `;
+        }).join("");
+
+        return `
+          <article class="story-card ${isMulti ? "multi" : ""}">
+            <div class="story-top">
+              <div class="story-badges">
+                <span class="pill pill-score">${esc(t.importanceLabel)}: ${s.importance.toFixed(2)}</span>
+                <span class="pill ${isMulti ? "pill-multi" : ""}">${esc(t.sourcesUnit(s.source_count))}</span>
+                <span class="pill">${esc(topicLabel(s.iptc_code))}</span>
+              </div>
+              <span class="story-time" title="${esc(formatLocalTime(s.last_seen, state.lang))}">
+                ${esc(formatRelative(s.last_seen, state.lang))}
+              </span>
+            </div>
+            ${s.sources.length > 1 ? `<h2 class="story-title">${esc(s.title)}</h2>` : ""}
+            <div class="coverage-grid ${gridClass}">
+              ${outletsHtml}
+            </div>
+            ${s.rank_reason ? `
+              <details class="rank-explain">
+                <summary>${esc(t.whyRank)}</summary>
+                <div class="rank-breakdown">${esc(s.rank_reason)}</div>
+              </details>
+            ` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderSourcesTable() {
+      const t = I18N[state.lang];
+      const sources = state.data.sources || [];
+      document.getElementById("sourcesSummary").textContent = t.sourcesHeading(sources.length);
+      document.getElementById("sourcesHead").innerHTML = `
+        <th>${esc(t.thSource)}</th>
+        <th>${esc(t.thLang)}</th>
+        <th>${esc(t.thOwner)}</th>
+        <th>${esc(t.thFunding)}</th>
+        <th>${esc(t.thStatus)}</th>
+        <th>${esc(t.thItems)}</th>
+        <th>${esc(t.thFetched)}</th>
+      `;
+      document.getElementById("sourcesBody").innerHTML = sources.map((s) => {
+        const stClass = (s.status === "ok" || s.status === "not_modified")
+          ? "st-ok" : s.status === "skipped_backoff" ? "st-warn" : "st-err";
+        const fLabel = t.funding[s.funding] || s.funding || "—";
+        return `
+          <tr>
+            <td><strong>${esc(s.name)}</strong></td>
+            <td>${esc(s.lang || "—")}</td>
+            <td>${esc(s.owner)}</td>
+            <td><span class="funding-tag f-${esc(s.funding)}">${esc(fLabel)}</span></td>
+            <td class="${stClass}">${esc(t.status[s.status] || s.status)}</td>
+            <td>${esc(s.item_count)}</td>
+            <td>${esc(formatLocalTime(s.fetched_at, state.lang))}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      applyLanguage();
+      if (!state.data) return;
+      renderStats();
+      renderTopicsDropdown();
+      renderStories();
+      renderSourcesTable();
+    }
+
+    document.getElementById("btnAr").addEventListener("click", () => {
+      state.lang = "ar";
+      state.topic = "all";
+      renderAll();
+    });
+
+    document.getElementById("btnEn").addEventListener("click", () => {
+      state.lang = "en";
+      state.topic = "all";
+      renderAll();
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      renderStories();
+    });
+
+    document.getElementById("topicSelect").addEventListener("change", (e) => {
+      state.topic = e.target.value;
+      renderStories();
+    });
+
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      state.sort = e.target.value;
+      renderStories();
+    });
+
+    document.getElementById("multiBtn").addEventListener("click", (e) => {
+      state.multiOnly = !state.multiOnly;
+      e.currentTarget.classList.toggle("active", state.multiOnly);
+      renderStories();
+    });
+
+    async function boot() {
+      initTheme();
+      applyLanguage();
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        state.data = await res.json();
+        renderAll();
+      } catch (err) {
+        document.getElementById("storiesList").innerHTML =
+          `<div class="empty-state">${esc(I18N[state.lang].loadError)}</div>`;
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
