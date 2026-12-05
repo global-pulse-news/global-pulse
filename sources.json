@@ -46,5 +46,53 @@
     "url": "https://www.france24.com/ar/rss",
     "owner": "France Médias Monde",
     "funding": "public"
+  },
+  {
+    "id": "dw_en",
+    "name": "DW News",
+    "lang": "en",
+    "url": "https://rss.dw.com/xml/rss-en-top",
+    "owner": "Deutsche Welle",
+    "funding": "public"
+  },
+  {
+    "id": "dw_ar",
+    "name": "DW عربية",
+    "lang": "ar",
+    "url": "https://rss.dw.com/xml/rss-ar-top",
+    "owner": "Deutsche Welle",
+    "funding": "public"
+  },
+  {
+    "id": "guardian_en",
+    "name": "The Guardian",
+    "lang": "en",
+    "url": "https://www.theguardian.com/world/rss",
+    "owner": "Scott Trust Limited",
+    "funding": "foundation_nonprofit"
+  },
+  {
+    "id": "asharq_ar",
+    "name": "الشرق للأخبار",
+    "lang": "ar",
+    "url": "https://asharq.com/feed/",
+    "owner": "SRMG",
+    "funding": "commercial"
+  },
+  {
+    "id": "skynews_en",
+    "name": "Sky News",
+    "lang": "en",
+    "url": "https://feeds.skynews.com/feeds/rss/world.xml",
+    "owner": "Comcast / Sky",
+    "funding": "commercial"
+  },
+  {
+    "id": "skynews_ar",
+    "name": "سكاي نيوز عربية",
+    "lang": "ar",
+    "url": "https://www.skynewsarabia.com/web/rss",
+    "owner": "International Media Investments",
+    "funding": "commercial"
   }
 ]
