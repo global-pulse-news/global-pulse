@@ -5,7 +5,7 @@
 4,ar,0.133,فرانس 24,لبنان: الخلاف بين حزب الله والحكومة ينتقل إلى الشارع,الشرق للأخبار,الشرع: نأمل أن تصحح حكومة إسرائيل الجديدة أخطاء نتنياهو في غزة ولبنان وسوريا,لا
 5,ar,0.32,سكاي نيوز عربية,"رئيسة ""إم آي 6"" تحذر من روسيا وإيران وخطر الذكاء الاصطناعي",الشرق للأخبار,رئيسة MI6: العالم مقبل على أوقات صعبة.. والذكاء الاصطناعي يفاقم الصراعات,نعم
 6,ar,0.236,BBC عربي,سقوط مقاتلة أمريكية قرب مضيق هرمز وإنقاذ طيارها,فرانس 24,إيران تؤكد أن طائرة أف 16 الأمريكية أسقطت بنيران صديقة,نعم
-7,ar,0.107,سكاي نيوز عربية,"كاميرا تفضح ملاحظات رئيس ""إنفيديا"" أثناء استجوابه",الشرق للأخبار,تقرير: هوانج لم يستعد تصريحه الأمني رغم عودته إلى منصبه في إنفيديا,نعم
+7,ar,0.107,سكاي نيوز عربية,"كاميرا تفضح ملاحظات رئيس ""إنفيديا"" أثناء استجوابه",الشرق للأخبار,تقرير: هوانج لم يستعد تصريحه الأمني رغم عودته إلى منصبه في إنفيديا,لا
 8,ar,0.156,DW عربية,"الأمين العام لحزب الله يعلن انطلاق ""التحرك للدفاع عن الوجود""",فرانس 24,ما رسائل خطاب نعيم قاسم للحكومة اللبنانية؟,نعم
 9,ar,0.162,سكاي نيوز عربية,الزمالك يعود من الجزائر بفوز ثمين على المولودية,الجزيرة نت,مباشرة.. مباراة النادي الأفريقي ضد يانغ أفريكانز في دوري أبطال أفريقيا.. لحظة بلحظة,لا
 10,ar,0.156,سكاي نيوز عربية,قارب مسيّر ينقذ طياراً أميركياً.. هكذا تطور الإنقاذ في الحرب,الشرق للأخبار,W8000.. الصين تطور طائرة شحن مسيرة قادرة على حمل 8 أطنان,لا
@@ -21,8 +21,8 @@
 20,en,0.145,Al Jazeera English,"Iran’s Araghchi says US war goals have failed, urges negotiated solution",DW News,"Germany news: Wadephul urges Pakistan, China to help end Ukraine war",لا
 21,en,0.142,DW News,US: Trump appoints UN ambassador Mike Waltz as press secretary,The Guardian,"Iran may reopen strait of Hormuz if US accepts its nuclear rights, says UN secretary general",لا
 22,en,0.425,France 24,US army set for first execution since 1961 over 2009 Fort Hood killings,DW News,US Supreme Court refuses to halt Nidal Hasan's firing squad execution,نعم
-23,en,0.323,BBC News,Man Utd fans try to stop team leaving training ground,Al Jazeera English,"Masked Manchester United protesters stop team bus, doubt over Coventry game",لا
-24,en,0.177,BBC News,"MI6 chief accuses Russia of sabotage, assassinations and cyber attacks",The Guardian,MI6 chief warns of ‘catastrophic risks’ of AI and Russian use of cognitive warfare,لا
+23,en,0.323,BBC News,Man Utd fans try to stop team leaving training ground,Al Jazeera English,"Masked Manchester United protesters stop team bus, doubt over Coventry game",نعم
+24,en,0.177,BBC News,"MI6 chief accuses Russia of sabotage, assassinations and cyber attacks",The Guardian,MI6 chief warns of ‘catastrophic risks’ of AI and Russian use of cognitive warfare,نعم
 25,en,0.266,BBC News,Five killed and foreign hostages seized in militant attack on Pakistan mine,France 24,At least 30 hostages taken at Canadian-run mine in Pakistan,نعم
 26,en,0.28,DW News,Russia: What really happened at the nuclear research center blast?,Sky News,Five die at Russian nuclear arms centre,نعم
 27,en,0.302,BBC News,Bancroft in Test contention despite Cummins issues,Al Jazeera English,"Sandpapergate did not sway Bancroft selection, says Australia’s McDonald",نعم
