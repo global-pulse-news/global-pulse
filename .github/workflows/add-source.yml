@@ -18,8 +18,8 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ISSUE: ${{ github.event.issue.number }}
     steps:
-      - uses: actions/checkout@v4
-      # Anyone can open an issue on a public repository, so check the person first.
+      # Anyone can open an issue on a public repository, so check the person before
+      # anything else. This runs before checkout so a rejected request costs seconds.
       - name: Check permission
         id: perm
         env:
@@ -35,6 +35,8 @@ jobs:
           if [ "$allowed" = false ]; then
             gh issue close "$ISSUE" --comment "إضافة المصادر متاحة لإدارة المشروع فقط."
           fi
+      - uses: actions/checkout@v4
+        if: steps.perm.outputs.allowed == 'true'
       - uses: actions/setup-python@v5
         if: steps.perm.outputs.allowed == 'true'
         with:
