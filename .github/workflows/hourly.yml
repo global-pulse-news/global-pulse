@@ -5,10 +5,8 @@ on:
     - cron: "41 * * * *"   # every hour, off the :00 rush
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+# Nothing by default; each job asks only for what it uses.
+permissions: {}
 
 concurrency:
   group: hourly-fetch
@@ -18,6 +16,8 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write   # checkout, and the data-latest release upload
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -63,6 +63,9 @@ jobs:
   deploy:
     needs: fetch
     runs-on: ubuntu-latest
+    permissions:
+      pages: write      # actions/deploy-pages
+      id-token: write   # deploy-pages verifies the deployment with an OIDC token
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
