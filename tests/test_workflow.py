@@ -17,7 +17,9 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual((hour, rest), ("*", ["*", "*", "*"]))
 
     def test_uses_rolling_release_not_git_commits(self):
-        self.assertEqual(self.wf.get("permissions", {}).get("contents"), "write")
+        # No workflow-wide permissions; only the fetch job may write (release upload).
+        self.assertEqual(self.wf.get("permissions"), {})
+        self.assertEqual(self.wf["jobs"]["fetch"]["permissions"].get("contents"), "write")
         runs = "\n".join(s.get("run", "") for s in self.wf["jobs"]["fetch"]["steps"])
         self.assertNotIn("git add", runs)
         self.assertNotIn("git commit", runs)
