@@ -7,6 +7,8 @@
   in the snippet 1. The topic with the highest total wins.
 - A tie for first place goes to the topic earlier in PRIORITY (the more
   specific or urgent one: a drowning in a storm is a disaster before weather).
+- A few words are matched as written (EXACT), not by stem, where the stem is
+  shared with an unrelated word ("الرياضة" and "الرياض" both stem to "رياض").
 - A story under MIN_SCORE stays unclassified (iptc_code NULL) and shows in the
   review view `review_unclassified`.
 """
@@ -15,6 +17,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 
 from .cluster import MAX_STORY_HOURS, tokens
+from .normalize import normalize_title
 from .timeutil import to_iso, utcnow
 
 TITLE_WEIGHT = 2
@@ -32,17 +35,17 @@ KEYWORDS = {
         "en": ["music", "musician", "singer", "album", "film", "movie", "cinema", "actor", "actress", "art",
                "artist", "museum", "exhibition", "festival", "book", "novel", "author", "theatre", "opera",
                "heritage", "unesco", "media", "channel", "broadcaster", "journalist", "journalists",
-               "newspaper", "television", "tv", "documentary", "celebrity", "on air",
+               "newspaper", "television", "tv", "documentary", "celebrity", "stars",
                "concert", "oscars", "grammy", "cannes", "painting", "sculpture", "gallery", "comedian",
                "podcast", "streaming", "bestseller", "literature", "poet", "poetry", "archaeology",
                "archeology", "statue", "architecture",
                "culture", "cultural", "pop culture", "artefact", "artefacts", "artifact", "artifacts",
-               "prehistoric", "antiquities", "reporter", "reporters", "stars as", "historical epic",
+               "prehistoric", "antiquities", "reporter", "reporters", "historical epic",
                "blockbuster", "box office", "director", "eurovision", "composer"],
         "ar": ["فن", "فنان", "فنانة", "الموسيقى", "موسيقي", "مغني", "أغنية", "فيلم", "السينما", "ممثل",
                "متحف", "معرض", "مهرجان", "كتاب", "رواية", "روائي", "المسرح", "التراث", "اليونسكو", "الإعلام",
                "صحفي", "صحفيين", "قناة", "تلفزيون", "وثائقي", "آلة العود", "الزليج",
-               "حفل موسيقي", "أوسكار", "مهرجان كان", "لوحة", "نحت", "شعر", "شاعر", "أدب", "مسلسل",
+               "حفل موسيقي", "أوسكار", "لوحة", "نحت", "شعر", "شاعر", "أدب", "مسلسل",
                "دراما", "بودكاست", "إذاعة", "آثار", "أثري", "تمثال", "كوميديا", "مخرج", "ممثلة",
                "بمسلسل", "ملحن", "يوروفيجن", "فرعوني", "بمعبد", "ثقافة", "ثقافي", "ثقافية",
                "موسيقار", "مسرحية"],
@@ -88,7 +91,7 @@ KEYWORDS = {
                "seized", "pardon", "pardons", "classified documents", "execution", "firing squad"],
         "ar": ["محكمة", "المحكمة", "محاكمة", "قاض", "القضاء", "حكم بالسجن", "السجن", "سجين", "معتقل",
                "اعتقال", "الشرطة", "شرطة", "جريمة", "قتل عمد", "مدان", "إدانة", "النيابة", "فساد", "احتيال",
-               "تهريب", "تجسس", "جاسوس", "دعوى", "محامي", "الإفراج عن",
+               "تهريب", "تجسس", "جاسوس", "دعوى", "محامي", "الإفراج",
                "إطلاق نار", "طعن", "مشتبه", "توقيف", "موقوف", "استئناف", "سرقة", "سطو", "مخدرات",
                "عصابة", "خطف", "اختطاف", "فدية", "إنتربول", "مذكرة توقيف", "رشوة", "غسل أموال",
                "ابتزاز", "تزوير", "قضائي", "قضائية", "جنائي", "جنائية", "متهم", "اتهام", "مؤبد",
@@ -99,7 +102,7 @@ KEYWORDS = {
     "medtop:03000000": {  # disaster, accident and emergency incident
         "en": ["earthquake", "flood", "floods", "flooding", "wildfire", "landslide", "tsunami", "hurricane",
                "cyclone", "typhoon", "crash", "accident", "drowned", "drowns", "explosion", "fire", "collapse",
-               "rescue", "missing after", "feared dead", "shipwreck", "migrant boat", "derailed", "evacuated",
+               "rescue", "missing", "feared dead", "shipwreck", "migrant boat", "derailed", "evacuated",
                "volcano", "eruption", "avalanche", "mudslide", "sinkhole", "tornado", "blizzard", "blaze",
                "plane crash", "train crash", "collision", "capsized", "evacuation", "evacuate",
                "emergency", "disaster", "catastrophe", "fatalities", "blackout", "power outage"],
@@ -113,7 +116,7 @@ KEYWORDS = {
         "en": ["economy", "economic", "market", "markets", "stocks", "shares", "investors", "inflation",
                "interest rate", "budget", "gdp", "recession", "trade", "tariff", "tariffs", "sanctions",
                "company", "companies", "firm", "firms", "deal", "prices", "petrol prices", "oil", "bank",
-               "billion", "$", "£", "blockade", "exports", "imports", "revenue", "profit", "ceo", "electricity",
+               "billion", "blockade", "exports", "imports", "revenue", "profit", "ceo", "electricity",
                "business", "finance", "financial", "currency", "dollar", "euro", "gold", "crypto", "bitcoin",
                "central bank", "federal reserve", "imf", "world bank", "debt", "loan", "loans", "tax",
                "taxes", "mortgage", "housing", "airline", "airlines", "aviation", "shipping", "supply chain",
@@ -171,10 +174,10 @@ KEYWORDS = {
                "العناية المركزة", "العناية الفائقة"],
     },
     "medtop:08000000": {  # human interest
-        "en": ["relatives", "family say", "grieves", "survivor",
+        "en": ["relatives", "family", "grieves", "survivor",
                "viral", "heartwarming", "miracle", "reunited", "reunion", "pet", "pets"],
         "ar": ["قصة إنسانية", "تروي", "عائلة",
-               "ملهمة", "معجزة", "لم شمل", "عمل خيري"],
+               "ملهمة", "معجزة", "عمل خيري"],
     },
     "medtop:09000000": {  # labor
         "en": ["workers", "labour", "labor", "union", "unions", "walkout", "wages", "jobs", "unemployment",
@@ -232,7 +235,7 @@ KEYWORDS = {
                "pilgrimage", "christmas", "easter", "cleric", "clergy",
                "hanukkah", "chanukah", "menorah"],
         "ar": ["كنيسة", "كنيستين", "كنائس", "مسجد", "الإسلام", "مسلمو", "المسلمين", "مسيحي", "البابا",
-               "إمام", "داعية", "شيخ", "ديني", "الأقصى",
+               "داعية", "شيخ", "ديني", "الأقصى",
                "الفاتيكان", "كاثوليكي", "أرثوذكس", "كاهن", "قسيس", "حاخام", "كنيس", "معبد",
                "هندوسي", "بوذي", "رمضان", "عيد الفطر", "عيد الأضحى", "الحج", "العمرة", "حجاج",
                "عيد الميلاد", "دينية", "مفتي", "الأزهر", "دار الإفتاء", "رجل دين",
@@ -276,22 +279,27 @@ KEYWORDS = {
     },
     "medtop:15000000": {  # sport
         "en": ["football", "soccer", "rugby", "cricket", "tennis", "formula 1", "f1", "olympics", "world cup",
-               "league", "premier league", "champions league", "match", "coach", "goal", "var", "six nations",
-               "tests", "players", "taekwondo", "sport", "racing", "man utd", "fifa", "uefa",
-               "tournament", "championship", "championships", "medal", "medals", "marathon", "athletics",
+               "league", "premier league", "champions league", "match", "coach", "var", "six nations",
+               "test match", "test series", "test cricket", "first test", "second test",
+               "third test", "t20", "odi", "ashes", "wicket", "wickets", "players", "taekwondo", "sport", "racing", "man utd", "fifa", "uefa",
+               "tournament", "championship", "championships", "gold medal", "silver medal", "bronze medal", "medal table",
+               "olympic medal", "medallist", "medalist", "marathon", "athletics",
                "swimming", "basketball", "nba", "nfl", "nhl", "mlb", "golf", "boxing", "ufc", "cycling",
                "motorsport", "striker", "goalkeeper", "stadium", "referee", "penalty", "red card",
                "wimbledon", "grand slam", "paralympics", "cup final", "semi-final", "quarter-final",
-               "bundesliga", "la liga", "serie a", "europa league", "grand prix",
-               "boxer", "boxers", "caf", "afcon", "hat-trick", "manchester united", "sent off"],
-        "ar": ["كرة القدم", "مباراة", "الدوري", "كأس العالم", "المنتخب", "لاعب", "لاعبين", "مدرب", "بطولة",
-               "الأولمبية", "رياضة", "الرياضة", "فيفا", "هدف",
+               "bundesliga", "la liga", "ligue 1", "europa league", "grand prix",
+               "boxer", "boxers", "caf", "afcon", "hat-trick", "manchester united",
+               "own goal", "winning goal", "late goal", "equaliser", "equalizer", "goalless",
+               "stoppage time"],
+        "ar": ["كرة القدم", "مباراة", "كأس العالم", "المنتخب", "لاعب", "لاعبين", "مدرب", "بطولة",
+               "الأولمبية", "فيفا", "هدف",
                "نهائي", "نصف نهائي", "ربع نهائي", "ميدالية", "كرة السلة", "التنس", "الملاكمة",
-               "ألعاب القوى", "السباحة", "انتقالات", "حارس مرمى", "مهاجم", "ملعب", "ركلة جزاء",
+               "ألعاب القوى", "السباحة", "حارس مرمى", "مهاجم", "ملعب", "ركلة جزاء",
                "بطاقة حمراء", "دوري أبطال", "كأس الأمم", "كأس آسيا", "كأس إفريقيا", "تصفيات",
                "أولمبياد", "مباريات", "نادي", "أندية",
-               "كاف", "فورمولا", "بفورمولا", "التجارب الحرة", "هدفا", "أهداف", "هز شباك", "رونالدو",
-               "ملاكم", "سباق", "مراوغة", "ركلتي جزاء"],
+               "جوائز كاف", "فورمولا", "بفورمولا", "التجارب الحرة", "هدفا", "أهداف", "هز شباك", "رونالدو",
+               "ملاكم", "سباق السيارات", "سباق الدراجات", "سباق الخيل",
+               "سباق الهجن", "الليغا", "الليجا", "مراوغة", "ركلتي جزاء"],
     },
     "medtop:17000000": {  # weather
         "en": ["weather", "storm", "winter storm", "snow", "heatwave", "heat wave", "rain", "temperatures",
@@ -320,29 +328,73 @@ def _compile():
 RULES = _compile()
 
 
-# Phrases whose last word must not count on its own: a "price war" is not a war.
-FIGURATIVE = {"en": [tuple(tokens(p, "en")) for p in ("price war", "trade war")]}
+# Words and phrases matched as written (normalized, but not stemmed and with no
+# stop words removed), for two cases the stemmed rules above get wrong:
+# - the stem is shared with an unrelated word: "الرياضة" and "الرياض" (Riyadh)
+#   both stem to "رياض"; "الدوري" (the league) and "الدورة"/"دور" (edition,
+#   role) to "دور"; "انتقالات" (transfers) and "الانتقالية" (transitional) to
+#   "انتقال".
+# - a phrase loses a stop word and turns into one common word: "sent off"
+#   would become "sent", "on air" would become "air".
+EXACT = {
+    "medtop:01000000": {"en": ["on air"], "ar": ["مهرجان كان"]},
+    "medtop:08000000": {"ar": ["لم شمل", "لم الشمل"]},
+    "medtop:15000000": {
+        "en": ["sent off", "serie a"],
+        "ar": ["الدوري", "دوري", "بالدوري", "والدوري", "للدوري", "الدوريات",
+               "رياضة", "الرياضة", "بالرياضة", "والرياضة", "للرياضة",
+               "رياضي", "رياضية", "الرياضي", "الرياضية", "رياضيين", "الرياضيين",
+               "انتقالات", "الانتقالات", "سوق الانتقالات", "الكاف",
+               "سباقات", "السباقات"],
+    },
+}
+
+
+def _compile_exact():
+    rules = {}
+    for code, by_lang in EXACT.items():
+        for lang, words in by_lang.items():
+            for w in words:
+                rules.setdefault(lang, []).append((code, tuple(normalize_title(w, lang).split())))
+    return rules
+
+
+EXACT_RULES = _compile_exact()
+
+
+# Phrases whose words must not count one by one: a "price war" is not a war, and
+# a union that "made a sport of" disruptions, or a concert in a "sports arena",
+# is not sport. Single-word keywords are checked against the text without these
+# phrases; longer keywords (such as "price war" itself) see the full text.
+FIGURATIVE = {"en": [tuple(tokens(p, "en")) for p in ("price war", "trade war", "made a sport of", "sports arena")]}
 
 
 def _drop_figurative(toks: list[str], lang: str) -> list[str]:
     drop = set()
     for phrase in FIGURATIVE.get(lang, []):
         k = len(phrase)
-        drop.update(i + k - 1 for i in range(len(toks) - k + 1) if tuple(toks[i:i + k]) == phrase)
+        for i in range(len(toks) - k + 1):
+            if tuple(toks[i:i + k]) == phrase:
+                drop.update(range(i, i + k))
     return [t for i, t in enumerate(toks) if i not in drop]
 
 
-def _hits(toks: list[str], lang: str) -> dict[str, int]:
+def _contains(words: list[str], kw: tuple) -> bool:
+    k = len(kw)
+    return any(tuple(words[i:i + k]) == kw for i in range(len(words) - k + 1))
+
+
+def _hits(text: str, lang: str) -> dict[str, int]:
     """Count each topic once per text, however many of its keywords appear."""
+    toks = tokens(text, lang)
+    plain = _drop_figurative(toks, lang)
+    surface = normalize_title(text, lang).split()
     found = set()
-    n = len(toks)
     for code, kw in RULES.get(lang, []):
-        k = len(kw)
-        if code in found:
-            continue
-        # "war" is checked against the text without figurative uses; phrases see the full text.
-        words = _drop_figurative(toks, lang) if kw == ("war",) else toks
-        if any(tuple(words[i:i + k]) == kw for i in range(len(words) - k + 1)):
+        if code not in found and _contains(plain if len(kw) == 1 else toks, kw):
+            found.add(code)
+    for code, kw in EXACT_RULES.get(lang, []):
+        if code not in found and _contains(surface, kw):
             found.add(code)
     return {c: 1 for c in found}
 
@@ -350,10 +402,10 @@ def _hits(toks: list[str], lang: str) -> dict[str, int]:
 def score_story(articles: list[sqlite3.Row]) -> dict[str, int]:
     scores = defaultdict(int)
     for a in articles:
-        for code in _hits(tokens(a["title"], a["lang"]), a["lang"]):
+        for code in _hits(a["title"], a["lang"]):
             scores[code] += TITLE_WEIGHT
         if a["snippet"]:
-            for code in _hits(tokens(a["snippet"], a["lang"]), a["lang"]):
+            for code in _hits(a["snippet"], a["lang"]):
                 scores[code] += 1
     return dict(scores)
 
