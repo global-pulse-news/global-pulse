@@ -1,8 +1,9 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from gp.classify import KEYWORDS, PRIORITY, choose, classify, score_story
-from gp.cluster import cluster
+from gp.classify import EXACT, KEYWORDS, PRIORITY, choose, classify, score_story
+from gp.cluster import cluster, tokens
+from gp.normalize import normalize_title
 from gp.iptc import TOP_LEVEL
 from gp.timeutil import to_iso
 from tests.test_cluster import NOW, fresh, seeded
@@ -68,6 +69,48 @@ class RuleTests(unittest.TestCase):
         self.assertNotEqual(topic("Keep AI under human control or risk extinction"), "medtop:06000000")
         self.assertNotEqual(topic("اجتماع وزاري في الرياض", "ar"), "medtop:14000000")
         self.assertEqual(topic("The war is over"), "medtop:16000000")
+
+    def test_not_sport_seen_on_the_live_site(self):
+        # 2026-12-08: these reached the Sports filter through stems shared with other words.
+        sport = "medtop:15000000"
+        cases = [
+            ("من قاعات المحاكم إلى عائلات المفقودين.. مسار العدالة الانتقالية في سوريا", "ar"),  # انتقالات
+            ("أوكاسيو كورتيز تستبعد خوض سباق الرئاسة الأميركية", "ar"),                          # سباق
+            ("تونس تجمع العالم.. الدورة الأولى للمؤتمر الدولي للإبداع", "ar"),                   # الدوري
+            ("أصالة توقف الغناء بسبب هجوم حوثي على الرياض", "ar"),                               # الرياضة
+            ("كيف حوّل رياض يونس نجاحه الطبي إلى رعاية للآخرين؟", "ar"),                          # الرياضة
+            ("Girl awarded medal for heroism during Southport attack", "en"),                     # medal
+            ("Gas proposal a 'litmus test' for the government", "en"),                             # tests
+            ("Postcard finally arrives 37 years after being sent", "en"),                          # sent off
+            ("'My goal is to get to Saudi Arabia': the east Africans trapped in Yemen", "en"),     # goal
+            ("Union 'made a sport of' disruptions at worksites", "en"),
+        ]
+        for title, lang in cases:
+            self.assertNotEqual(topic(title, lang), sport, title)
+
+    def test_sport_still_found_with_exact_words(self):
+        sport = "medtop:15000000"
+        for title, lang in [
+            ("الدوري الإسباني: ريال مدريد يتعثر أمام بلباو", "ar"),
+            ("ترشيح هاري كين لجائزة شخصية العام الرياضية", "ar"),
+            ("السنغال تحتج على جوائز \"كاف\"", "ar"),
+            ("Ligue 1: Marseille up to second place", "en"),
+            ("Pretorius becomes youngest to sweep Test, T20, and ODI 100s", "en"),
+        ]:
+            self.assertEqual(topic(title, lang), sport, title)
+
+    def test_phrases_do_not_shrink_to_one_word(self):
+        # A stop word inside a phrase is dropped by the tokenizer, so "sent off" would
+        # match every "sent". Such phrases belong in EXACT.
+        for code, by_lang in KEYWORDS.items():
+            for lang, words in by_lang.items():
+                for w in words:
+                    n = len(normalize_title(w, lang).split())
+                    self.assertTrue(tokens(w, lang), w)
+                    if n > 1:
+                        self.assertGreater(len(tokens(w, lang)), 1, w)
+        for code, by_lang in EXACT.items():
+            self.assertIn(code, KEYWORDS)
 
     def test_tie_goes_to_priority(self):
         # disaster (drowns, floods) vs weather (winter storm): equal title score
